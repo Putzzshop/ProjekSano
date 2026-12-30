@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assisten PutzzPedia Ai — Workspace, Tools & Auth</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f4f1ea;
+      --bg-paper: #fcfbf7;
+      --bg-subtle: #f1ede4;
+      --bg-code: #18181b;
+      --text-primary: #1a1917;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --border-color: #dcd6c8;
+      --border-strong: #1a1917;
+      --accent: #1a1917;
+      --accent-fg: #fcfbf7;
+      --up-color: #15803d;
+      --down-color: #b91c1c;
+      --shadow-paper: 0 4px 20px rgba(26, 25, 23, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg-page: #121211;
+      --bg-paper: #1b1a18;
+      --bg-subtle: #252421;
+      --bg-code: #0f0f10;
+      --text-primary: #f2efe9;
+      --text-secondary: #b5b0a6;
+      --text-muted: #8a847a;
+      --border-color: #33312c;
+      --border-strong: #e6e2d8;
+      --accent: #f2efe9;
+      --accent-fg: #121211;
+      --up-color: #4ade80;
+      --down-color: #f87171;
+      --shadow-paper: 0 8px 30px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 20px 16px 56px;
+      background-image: radial-gradient(var(--border-color) 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+      transition: background-color 0.25s, color 0.25s;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    .paper-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-paper);
+      padding: 22px 26px;
+      margin-bottom: 20px;
+    }
+    .paper-header { border-top: 4px solid var(--border-strong); }
+    .header-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 16px; border-bottom: 1px solid var(--border-color);
+      padding-bottom: 14px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .edition-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted);
+      display: block; margin-bottom: 4px;
+    }
+    h1.site-title {
+      font-family: 'Newsreader', serif; font-size: clamp(26px, 4vw, 38px);
+      font-weight: 700; line-height: 1.15;
+    }
+    .subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 8px 14px; border: 1px solid var(--border-strong);
+      background: transparent; color: var(--text-primary);
+      cursor: pointer; transition: all 0.15s ease; text-decoration: none; display: inline-block;
+    }
+    .btn:hover, .btn-primary { background: var(--accent); color: var(--accent-fg); }
+    .btn-sm { font-size: 11px; padding: 5px 10px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .auth-overlay {
+      position: fixed; inset: 0; background: rgba(18, 18, 17, 0.78);
+      backdrop-filter: blur(4px); display: none; align-items: center;
+      justify-content: center; padding: 16px; z-index: 999;
+    }
+    .auth-overlay.open { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--bg-paper);
+      border: 1px solid var(--border-color); border-top: 4px solid var(--border-strong);
+      box-shadow: var(--shadow-paper); padding: 26px;
+    }
+    .auth-tabs {
+      display: flex; border-bottom: 1px solid var(--border-color); margin: 14px 0 18px;
+    }
+    .auth-tab {
+      flex: 1; padding: 9px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      font-weight: 600; background: transparent; border: none;
+      color: var(--text-muted); cursor: pointer;
+    }
+    .auth-tab.active {
+      color: var(--text-primary); border-bottom: 2px solid var(--border-strong);
+    }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label {
+      display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--text-secondary); margin-bottom: 4px;
+    }
+    .auth-alert {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--down-color); margin-bottom: 12px; display: none;
+    }
+    .user-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      padding: 6px 10px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .trading-strip {
+      border: 1px solid var(--border-color); background: var(--bg-subtle);
+      padding: 12px 14px; margin-top: 8px;
+    }
+    .trading-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      margin-bottom: 8px; flex-wrap: wrap; gap: 8px;
+    }
+    .ticker-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--up-color);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    #tradingCanvas { width: 100%; height: 82px; display: block; }
+    .carousel-wrapper {
+      border: 1px solid var(--border-color); background: var(--bg-subtle);
+      overflow: hidden; margin-top: 12px;
+    }
+    .carousel-track { display: flex; transition: transform 0.4s ease; }
+    .carousel-slide {
+      min-width: 100%; display: flex; flex-direction: column;
+      align-items: center; padding: 14px;
+    }
+    .carousel-slide img {
+      max-height: 320px; max-width: 100%; object-fit: contain;
+      border: 1px solid var(--border-color); background: #0d0d0d;
+    }
+    .slide-caption {
+      margin-top: 8px; font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: var(--text-secondary);
+    }
+    .carousel-controls {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-top: 1px solid var(--border-color);
+      background: var(--bg-paper); flex-wrap: wrap; gap: 8px;
+    }
+    .slide-thumbs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .thumb-dot {
+      width: 26px; height: 26px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      border: 1px solid var(--border-color); background: var(--bg-subtle);
+      color: var(--text-primary); cursor: pointer;
+    }
+    .thumb-dot.active {
+      background: var(--accent); color: var(--accent-fg);
+      border-color: var(--accent); font-weight: 700;
+    }
+    .nav-tabs {
+      display: flex; gap: 6px; border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .nav-tab {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+      padding: 10px 16px; border: 1px solid transparent; border-bottom: none;
+      background: transparent; color: var(--text-muted); cursor: pointer;
+    }
+    .nav-tab.active {
+      background: var(--bg-subtle); color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+    .chat-window {
+      height: 410px; overflow-y: auto; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); padding: 18px;
+      display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px;
+    }
+    .msg {
+      max-width: 86%; padding: 12px 15px; border: 1px solid var(--border-color);
+      font-size: 14px; word-break: break-word; position: relative;
+    }
+    .msg-user { align-self: flex-end; background: var(--accent); color: var(--accent-fg); border-color: var(--accent); white-space: pre-wrap; }
+    .msg-ai { align-self: flex-start; background: var(--bg-paper); color: var(--text-primary); }
+    .msg-error {
+      align-self: flex-start; background: rgba(185, 28, 28, 0.08);
+      border-color: var(--down-color); color: var(--down-color);
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; white-space: pre-wrap;
+    }
+    .msg-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 6px;
+    }
+    .msg-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75;
+    }
+    .msg-copy {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      padding: 2px 7px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); color: var(--text-primary); cursor: pointer;
+    }
+    .md-content p { margin-bottom: 8px; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-inline-code {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      padding: 1px 5px;
+    }
+    .md-code-block {
+      margin: 10px 0; border: 1px solid var(--border-color);
+      background: var(--bg-code); color: #e5e7eb;
+    }
+    .md-code-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 10px; background: rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #a1a1aa;
+    }
+    .md-code-copy {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      padding: 2px 8px; background: transparent; color: #f4f4f5;
+      border: 1px solid rgba(255,255,255,0.25); cursor: pointer;
+    }
+    .md-code-block pre {
+      padding: 12px; font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; overflow-x: auto; white-space: pre;
+    }
+    .chat-form, .tool-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .text-input, .select-input {
+      width: 100%; flex: 1; min-width: 200px; padding: 11px 14px; font-family: inherit; font-size: 14px;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      color: var(--text-primary); outline: none;
+    }
+    .text-input:focus, .select-input:focus { border-color: var(--border-strong); }
+    .session-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 12px; font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: var(--text-muted); flex-wrap: wrap; gap: 8px;
+    }
+    .export-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sms-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
+    .sms-card {
+      border: 1px solid var(--border-color); background: var(--bg-subtle);
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .sms-number { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; }
+    .sms-country { font-size: 13px; color: var(--text-secondary); }
+    .inbox-box {
+      margin-top: 16px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); padding: 16px; display: none;
+    }
+    .code-box {
+      background: var(--bg-code); color: #e5e7eb; padding: 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      overflow-x: auto; margin-top: 10px; white-space: pre-wrap;
+    }
+    .video-wrap {
+      margin-top: 14px; border: 1px solid var(--border-color);
+      background: #000; display: none;
+    }
+    .video-wrap video { width: 100%; max-height: 440px; display: block; }
+    .dl-links {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Modal Login / Daftar Firebase -->
+  <div class="auth-overlay" id="authModal">
+    <div class="auth-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="edition-tag">Firebase Authentication</span>
+        <button type="button" class="btn btn-sm" id="closeAuthBtn">✕</button>
+      </div>
+      <h2 style="font-family:'Newsreader',serif;font-size:24px;margin-top:4px;">Akun PutzzPedia Ai</h2>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Masuk (Login)</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Daftar Baru</button>
+      </div>
+
+      <div class="auth-alert" id="authErrorBox"></div>
+
+      <form id="firebaseAuthForm">
+        <div class="auth-field" id="nameFieldWrap" style="display:none;">
+          <label for="authName">Nama Tampilan</label>
+          <input type="text" id="authName" class="text-input" placeholder="Nama lengkap Anda..." />
+        </div>
+        <div class="auth-field">
+          <label for="authEmail">Alamat Email</label>
+          <input type="email" id="authEmail" class="text-input" placeholder="nama@email.com" required />
+        </div>
+        <div class="auth-field">
+          <label for="authPassword">Kata Sandi (Min. 6 Karakter)</label>
+          <input type="password" id="authPassword" class="text-input" placeholder="••••••••" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;margin-top:4px;">Masuk Sekarang</button>
+      </form>
+
+      <div style="text-align:center;margin:12px 0;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);">
+        — ATAU —
+      </div>
+
+      <button type="button" class="btn" id="googleLoginBtn" style="width:100%;">
+        Lanjutkan dengan Google
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="paper-box paper-header">
+      <div class="header-top">
+        <div>
+          <span class="edition-tag">Intelligent Workspace • Paper Modern Edition</span>
+          <h1 class="site-title">Assisten PutzzPedia Ai</h1>
+          <p class="subtitle">Asisten Percakapan Cerdas, Receive SMS, MovieBox, & All-in-One Downloader</p>
+        </div>
+        <div class="header-actions">
+          <span class="user-pill" id="userStatusPill">Guest Mode</span>
+          <button type="button" class="btn btn-primary" id="openAuthBtn">Masuk / Daftar</button>
+          <button type="button" class="btn" id="logoutBtn" style="display:none;">Keluar</button>
+          <button type="button" class="btn" id="clearHistoryBtn">Hapus Riwayat</button>
+          <button type="button" class="btn" id="newSessionBtn">Sesi Baru</button>
+          <button type="button" class="btn" id="themeToggle">🌓 Mode Gelap</button>
+        </div>
+      </div>
+
+      <div class="trading-strip">
+        <div class="trading-meta">
+          <span class="ticker-badge">
+            <span class="pulse-dot"></span>
+            PUTZZPEDIA-AI / LIVE PULSE
+          </span>
+          <span id="tradingStats">INDEX: 100.00 (+0.00%) • IDLE</span>
+        </div>
+        <canvas id="tradingCanvas"></canvas>
+      </div>
+    </header>
+
+    <section class="paper-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-family:'Newsreader',serif;font-size:20px;">Galeri Slide — Manjiro Sano (Bonten)</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="slideCounter" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);">Slide 1 / 7</span>
+          <button type="button" class="btn btn-sm" id="toggleAutoplayBtn">Autoplay: ON</button>
+        </div>
+      </div>
+
+      <div class="carousel-wrapper">
+        <div class="carousel-track" id="carouselTrack"></div>
+        <div class="carousel-controls">
+          <button type="button" class="btn btn-sm" id="prevSlide">← Sebelumnya</button>
+          <div class="slide-thumbs" id="slideThumbs"></div>
+          <button type="button" class="btn btn-sm" id="nextSlide">Berikutnya →</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="paper-box">
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" data-view="chatView">1. Assisten Chat</button>
+        <button type="button" class="nav-tab" data-view="smsView">2. Receive SMS (39 Nomor)</button>
+        <button type="button" class="nav-tab" data-view="movieView">3. MovieBox Search & Stream</button>
+        <button type="button" class="nav-tab" data-view="downloaderView">4. All-in-One Downloader</button>
+      </div>
+
+      <section class="view-panel active" id="chatView">
+        <div class="chat-window" id="chatWindow"></div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" id="chatInput" class="text-input" placeholder="Tulis pertanyaan untuk Assisten PutzzPedia Ai..." maxlength="4000" autocomplete="off" required />
+          <button type="submit" class="btn btn-primary" id="sendBtn">Kirim</button>
+        </form>
+        <div class="session-bar">
+          <div>
+            <span id="sessionLabel">SESSION: -</span> •
+            <span id="healthStatus">STATUS SERVER: MEMERIKSA...</span>
+          </div>
+          <div class="export-group">
+            <button type="button" class="btn btn-sm" id="exportTxtBtn">Ekspor .TXT</button>
+            <button type="button" class="btn btn-sm" id="exportJsonBtn">Ekspor .JSON</button>
+          </div>
+        </div>
+      </section>
+      <section class="view-panel" id="smsView">
+        <div class="tool-form">
+          <select id="countryFilter" class="select-input">
+            <option value="ALL">Semua Negara (39 Nomor)</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="loadSmsBtn">Muat Daftar Nomor SMS</button>
+        </div>
+
+        <div class="inbox-box" id="smsInboxBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong id="inboxTitle">Kotak Masuk SMS</strong>
+            <button type="button" class="btn btn-sm" id="refreshInboxBtn">Segarkan Pesan</button>
+          </div>
+          <pre class="code-box" id="smsInboxContent">Memuat pesan...</pre>
+        </div>
+
+        <div class="sms-grid" id="smsGrid">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted);">
+            Klik "Muat Daftar Nomor SMS" untuk menampilkan 39 nomor virtual dari server.
+          </div>
+        </div>
+      </section>
+
+      <section class="view-panel" id="movieView">
+        <form class="tool-form" id="movieSearchForm" style="margin-bottom:14px;">
+          <input type="text" id="movieQuery" class="text-input" placeholder="Cari judul film atau serial (contoh: Tokyo Revengers)..." required />
+          <button type="submit" class="btn btn-primary">Cari Film</button>
+        </form>
+
+        <form class="tool-form" id="movieStreamForm">
+          <input type="text" id="streamSubjectId" class="text-input" placeholder="Masukkan subjectId dari hasil pencarian..." required />
+          <input type="text" id="streamPath" class="text-input" placeholder="Masukkan path dari hasil pencarian..." required />
+          <button type="submit" class="btn btn-primary">Ambil & Putar Stream</button>
+        </form>
+
+        <div class="video-wrap" id="videoWrap">
+          <video id="moviePlayer" controls playsinline></video>
+        </div>
+        <pre class="code-box" id="movieResultBox" style="display:none;"></pre>
+      </section>
+
+      <section class="view-panel" id="downloaderView">
+        <form class="tool-form" id="downloaderForm">
+          <select id="dlPlatform" class="select-input" style="max-width:210px;">
+            <option value="auto">Deteksi Otomatis URL</option>
+            <option value="tiktok">TikTok (No Watermark)</option>
+            <option value="instagram">Instagram (Reels/Post)</option>
+            <option value="ytmp4">YouTube Video (MP4)</option>
+            <option value="ytmp3">YouTube Audio (MP3)</option>
+            <option value="facebook">Facebook Video</option>
+            <option value="spotify">Spotify Track</option>
+          </select>
+          <input type="url" id="dlUrlInput" class="text-input" placeholder="Tempel tautan TikTok, Instagram, YouTube, Facebook, atau Spotify..." required />
+          <button type="submit" class="btn btn-primary" id="dlSubmitBtn">Proses Tautan</button>
+        </form>
+
+        <div class="dl-links" id="dlQuickLinks"></div>
+        <pre class="code-box" id="dlResultBox" style="display:none;"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAnalytics } from "https://gstatic.com";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB3uDDO6VbLi0rO8A2qjZTGxr8Jd5P0Tzc",
+      authDomain: "https://firebaseapp.com",
+      projectId: "assisten-putzzpedia",
+      storageBucket: "assisten-putzzpedia.firebasestorage.app",
+      messagingSenderId: "116400067550",
+      appId: "1:116400067550:web:05a2215699e9ee6f77434f",
+      measurementId: "G-S9L4V8L7ZN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+     // 0. Galeri Slide 7 Gambar + Autoplay
+    const slides = [
+      { title: "Slide 01", caption: "Arsip Visual #1: Manjiro Sano — Era Bonten", src: "https://imagetourls.com" },
+      { title: "Slide 02", caption: "Arsip Visual #2: Tipografi & Simbol BONTEN", src: "https://imagetourls.com" },
+      { title: "Slide 03", caption: "Arsip Visual #3: Siluet Cahaya di Reruntuhan", src: "https://imagetourls.com" },
+      { title: "Slide 04", caption: "Arsip Visual #4: Ilustrasi Monokrom Manjiro Sano", src: "https://imagetourls.com" },
+      { title: "Slide 05", caption: "Arsip Visual #5: Tato Tengkuk Bonten", src: "https://imagetourls.com" },
+      { title: "Slide 06", caption: "Arsip Visual #6: Potret Monokrom Manjiro Sano", src: "https://imagetourls.com" },
+      { title: "Slide 07", caption: "Arsip Visual #7: Potret Manjiro Sano (Blue Tone)", src: "https://imagetourls.com" }
+    ];
+
+    let currentSlide = 0;
+    let isAutoplay = true;
+    const track = document.getElementById("carouselTrack");
+    const thumbs = document.getElementById("slideThumbs");
+    const slideCounter = document.getElementById("slideCounter");
+
+    function renderSlides() {
+      track.innerHTML = "";
+      thumbs.innerHTML = "";
+      slides.forEach((s, idx) => {
+        const slideDiv = document.createElement("div");
+        slideDiv.className = "carousel-slide";
+        const img = document.createElement("img");
+        img.src = s.src;
+        img.alt = s.title;
+        const cap = document.createElement("div");
+        cap.className = "slide-caption";
+        cap.textContent = s.caption;
+        slideDiv.appendChild(img);
+        slideDiv.appendChild(cap);
+        track.appendChild(slideDiv);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "thumb-dot" + (idx === 0 ? " active" : "");
+        dot.textContent = String(idx + 1);
+        dot.addEventListener("click", () => goToSlide(idx));
+        thumbs.appendChild(dot);
+      });
+    }
+
+    function goToSlide(idx) {
+      currentSlide = (idx + slides.length) % slides.length;
+      track.style.transform = "translateX(-" + (currentSlide * 100) + "%)";
+      slideCounter.textContent = "Slide " + (currentSlide + 1) + " / " + slides.length;
+      thumbs.querySelectorAll(".thumb-dot").forEach((d, i) => d.classList.toggle("active", i === currentSlide));
+    }
+
+    document.getElementById("prevSlide").addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("nextSlide").addEventListener("click", () => goToSlide(currentSlide + 1));
+    const toggleAutoplayBtn = document.getElementById("toggleAutoplayBtn");
+    toggleAutoplayBtn.addEventListener("click", () => {
+      isAutoplay = !isAutoplay;
+      toggleAutoplayBtn.textContent = isAutoplay ? "Autoplay: ON" : "Autoplay: OFF";
+    });
+    setInterval(() => { if (isAutoplay) goToSlide(currentSlide + 1); }, 4000);
+    renderSlides();
+
+    // 1. Session, Markdown Renderer & Firebase Auth State
+    const SESSION_KEY = "putzzpedia_stable_session_id";
+    const HISTORY_KEY_PREFIX = "putzzpedia_chat_history_";
+
+    function createStableId() {
+      const rand = crypto.getRandomValues(new Uint32Array(3));
+      return "putzz-" + Array.from(rand, n => n.toString(36)).join("");
+    }
+
+    let currentUserUid = "guest";
+    let sessionId = localStorage.getItem(SESSION_KEY);
+    if (!sessionId) {
+      sessionId = createStableId();
+      localStorage.setItem(SESSION_KEY, sessionId);
+    }
+
+    const sessionLabel = document.getElementById("sessionLabel");
+    sessionLabel.textContent = "SESSION: " + sessionId;
+
+    const chatWindow = document.getElementById("chatWindow");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function getHistoryStorageKey() {
+      return HISTORY_KEY_PREFIX + currentUserUid;
+    }
+
+    let chatHistory = [];
+    function saveHistory() {
+      localStorage.setItem(getHistoryStorageKey(), JSON.stringify(chatHistory.slice(-60)));
+    }
+
+    function renderFormattedAiText(container, rawText) {
+      container.innerHTML = "";
+      container.className = "md-content";
+      const fence = String.fromCharCode(96, 96, 96);
+      const parts = rawText.split(fence);
+
+      parts.forEach((part, index) => {
+        if (index % 2 === 1) {
+          const lines = part.split("\n");
+          const lang = (lines[0] || "code").trim() || "code";
+          const codeBody = lines.length > 1 ? lines.slice(1).join("\n") : part;
+
+          const block = document.createElement("div");
+          block.className = "md-code-block";
+
+          const head = document.createElement("div");
+          head.className = "md-code-head";
+          const langSpan = document.createElement("span");
+          langSpan.textContent = lang;
+
+          const copyCodeBtn = document.createElement("button");
+          copyCodeBtn.type = "button";
+          copyCodeBtn.className = "md-code-copy";
+          copyCodeBtn.textContent = "Salin Kode";
+          copyCodeBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(codeBody).then(() => {
+              copyCodeBtn.textContent = "Tersalin!";
+              setTimeout(() => { copyCodeBtn.textContent = "Salin Kode"; }, 1300);
+            });
+          });
+
+          head.appendChild(langSpan);
+          head.appendChild(copyCodeBtn);
+
+          const pre = document.createElement("pre");
+          pre.textContent = codeBody;
+
+          block.appendChild(head);
+          block.appendChild(pre);
+          container.appendChild(block);
+        } else {
+          const paragraphs = part.split(/\n{2,}/);
+          paragraphs.forEach(pText => {
+            if (!pText.trim()) return;
+            const p = document.createElement("p");
+            const tokens = pText.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+            tokens.forEach(tok => {
+              if (tok.startsWith("**") && tok.endsWith("**") && tok.length > 4) {
+                const strong = document.createElement("strong");
+                strong.textContent = tok.slice(2, -2);
+                p.appendChild(strong);
+              } else if (tok.startsWith("`") && tok.endsWith("`") && tok.length > 2) {
+                const code = document.createElement("code");
+                code.className = "md-inline-code";
+                code.textContent = tok.slice(1, -1);
+                p.appendChild(code);
+              } else {
+                p.appendChild(document.createTextNode(tok));
+              }
+            });
+            container.appendChild(p);
+          });
+        }
+      });
+    }
+
+    function appendMessage(role, text, persist = true) {
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "user" ? "msg-user" : role === "error" ? "msg-error" : "msg-ai");
+
+      const header = document.createElement("div");
+      header.className = "msg-header";
+
+      const label = document.createElement("span");
+      label.className = "msg-label";
+      label.textContent = role === "user" ? "Anda" : role === "error" ? "Peringatan" : "Assisten PutzzPedia Ai";
+      header.appendChild(label);
+
+      const content = document.createElement("div");
+      content.dataset.rawText = text;
+
+      if (role === "ai") {
+        renderFormattedAiText(content, text);
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "msg-copy";
+        copyBtn.textContent = "Salin";
+        copyBtn.addEventListener("click", () => {
+          navigator.clipboard.writeText(content.dataset.rawText || "").then(() => {
+            copyBtn.textContent = "Tersalin!";
+            setTimeout(() => { copyBtn.textContent = "Salin"; }, 1300);
+          });
+        });
+        header.appendChild(copyBtn);
+      } else {
+        content.textContent = text;
+      }
+
+      div.appendChild(header);
+      div.appendChild(content);
+      chatWindow.appendChild(div);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+
+      if (persist) {
+        chatHistory.push({ role, text, timestamp: new Date().toISOString() });
+        saveHistory();
+      }
+      return content;
+    }
+
+    function loadUserHistory() {
+      try {
+        const raw = localStorage.getItem(getHistoryStorageKey());
+        chatHistory = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(chatHistory)) chatHistory = [];
+      } catch {
+        chatHistory = [];
+      }
+      chatWindow.innerHTML = "";
+      if (chatHistory.length > 0) {
+        chatHistory.forEach(item => appendMessage(item.role, item.text, false));
+      } else {
+        appendMessage("ai", "Halo! Saya **Assisten PutzzPedia Ai**. Ada yang bisa saya bantu hari ini?", false);
+      }
+    }
+
+    loadUserHistory();
+
+    // Ekspor Riwayat Percakapan (.TXT & .JSON)
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("exportTxtBtn").addEventListener("click", () => {
+      if (!chatHistory.length) return;
+      const lines = chatHistory.map(m => {
+        const sender = m.role === "user" ? "ANDA" : "ASSISTEN PUTZZPEDIA AI";
+        return "[" + (m.timestamp || "-") + "] " + sender + ":\n" + m.text + "\n";
+      });
+      downloadFile("chat-putzzpedia-" + sessionId + ".txt", lines.join("\n---\n\n"), "text/plain;charset=utf-8");
+    });
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+if (!chatHistory.length) return;
+const payload = {
+assistant: "Assisten PutzzPedia Ai",
+session: sessionId,
+exported_at: new Date().toISOString(),
+messages: chatHistory
+};
+downloadFile("chat-putzzpedia-" + sessionId + ".json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+});
+// Modal Auth Controls
+const authModal = document.getElementById("authModal");
+const authErrorBox = document.getElementById("authErrorBox");
+const nameFieldWrap = document.getElementById("nameFieldWrap");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
+let authMode = "login";
+document.getElementById("openAuthBtn").addEventListener("click", () => {
+authErrorBox.style.display = "none";
+authModal.classList.add("open");
+});
+document.getElementById("closeAuthBtn").addEventListener("click", () => {
+authModal.classList.remove("open");
+});
+document.querySelectorAll(".auth-tab").forEach(tab => {
+tab.addEventListener("click", () => {
+document.querySelectorAll(".auth-tab").forEach(t => t.classList.remove("active"));
+tab.classList.add("active");
+authMode = tab.dataset.authMode;
+authErrorBox.style.display = "none";
+if (authMode === "register") {
+nameFieldWrap.style.display = "block";
+authSubmitBtn.textContent = "Daftar Akun Baru";
+} else {
+nameFieldWrap.style.display = "none";
+authSubmitBtn.textContent = "Masuk Sekarang";
+}
+});
+});
+function showAuthError(msg) {
+authErrorBox.textContent = msg;
+authErrorBox.style.display = "block";
+}
+document.getElementById("firebaseAuthForm").addEventListener("submit", async (e) => {
+e.preventDefault();
+const email = document.getElementById("authEmail").value.trim();
+const password = document.getElementById("authPassword").value;
+const displayName = document.getElementById("authName").value.trim();
+authErrorBox.style.display = "none";
+authSubmitBtn.disabled = true;
+try {
+if (authMode === "register") {
+const cred = await createUserWithEmailAndPassword(auth, email, password);
+if (displayName) {
+await updateProfile(cred.user, { displayName });
+}
+} else {
+await signInWithEmailAndPassword(auth, email, password);
+}
+authModal.classList.remove("open");
+} catch (err) {
+showAuthError("Autentikasi gagal: " + (err.code || err.message));
+} finally {
+authSubmitBtn.disabled = false;
+}
+});
+document.getElementById("googleLoginBtn").addEventListener("click", async () => {
+try {
+const provider = new GoogleAuthProvider();
+await signInWithPopup(auth, provider);
+authModal.classList.remove("open");
+} catch (err) {
+showAuthError("Login Google gagal: " + (err.code || err.message));
+}
+});
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+await signOut(auth);
+});
+onAuthStateChanged(auth, (user) => {
+const pill = document.getElementById("userStatusPill");
+const openBtn = document.getElementById("openAuthBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+if (user) {
+currentUserUid = user.uid;
+sessionId = "fb-" + user.uid;
+pill.textContent = user.displayName || user.email;
+openBtn.style.display = "none";
+logoutBtn.style.display = "inline-block";
+} else {
+currentUserUid = "guest";
+sessionId = localStorage.getItem(SESSION_KEY) || createStableId();
+pill.textContent = "Guest Mode";
+openBtn.style.display = "inline-block";
+logoutBtn.style.display = "none";
+}
+sessionLabel.textContent = "SESSION: " + sessionId;
+loadUserHistory();
+});
+// 2. Animasi Garis Panjang Naik Turun Seperti Trading
+    const canvas = document.getElementById("tradingCanvas");
+    const ctx = canvas.getContext("2d");
+    const tradingStats = document.getElementById("tradingStats");
+
+    const maxPoints = 95;
+    const points = Array.from({ length: maxPoints }, (_, i) => 100 + Math.sin(i * 0.25) * 4);
+    let currentValue = points[points.length - 1];
+    let isBusy = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    setInterval(() => {
+      const volatility = isBusy ? 4.8 : 1.35;
+      const drift = isBusy ? 0.35 : 0;
+      const delta = (Math.random() - 0.48) * volatility + drift;
+      currentValue = Math.max(60, Math.min(160, currentValue + delta));
+      points.push(currentValue);
+      if (points.length > maxPoints) points.shift();
+
+      const first = points[0];
+      const diffPct = (((currentValue - first) / first) * 100).toFixed(2);
+      const sign = diffPct >= 0 ? "+" : "";
+      tradingStats.textContent = "INDEX: " + currentValue.toFixed(2) + " (" + sign + diffPct + "%) • " + (isBusy ? "PROCESSING..." : "ACTIVE");
+    }, 260);
+
+    function drawTradingChart() {
+      const width = canvas.getBoundingClientRect().width;
+      const height = canvas.getBoundingClientRect().height;
+      ctx.clearRect(0, 0, width, height);
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const isUp = points[points.length - 1] >= points[0];
+      const lineColor = isUp ? (isDark ? "#4ade80" : "#15803d") : (isDark ? "#f87171" : "#b91c1c");
+      const gridColor = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let y = 18; y < height; y += 22) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      const minVal = Math.min(...points) - 3;
+      const maxVal = Math.max(...points) + 3;
+      const range = Math.max(1, maxVal - minVal);
+      const stepX = width / (maxPoints - 1);
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, isUp ? "rgba(22, 163, 74, 0.22)" : "rgba(220, 38, 38, 0.22)");
+      gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+      ctx.beginPath();
+      points.forEach((val, idx) => {
+        const x = idx * stepX;
+        const y = height - ((val - minVal) / range) * (height - 14) - 7;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      ctx.lineTo(width, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      const lastY = height - ((points[points.length - 1] - minVal) / range) * (height - 14) - 7;
+      ctx.beginPath();
+      ctx.arc(width - 3, lastY, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = lineColor;
+      ctx.fill();
+
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, lastY);
+      ctx.lineTo(width, lastY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      requestAnimationFrame(drawTradingChart);
+    }
+    requestAnimationFrame(drawTradingChart);
+
+    // 3. Navigasi Tab
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.view).classList.add("active");
+      });
+    });
+
+    // 4. Chat UI & Antrean Request Berurutan
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      chatHistory = [];
+      localStorage.removeItem(getHistoryStorageKey());
+      chatWindow.innerHTML = "";
+      appendMessage("ai", "Riwayat percakapan telah dibersihkan.", false);
+    });
+
+    document.getElementById("newSessionBtn").addEventListener("click", () => {
+      sessionId = (currentUserUid !== "guest" ? "fb-" + currentUserUid + "-" : "putzz-") + Date.now().toString(36);
+      if (currentUserUid === "guest") localStorage.setItem(SESSION_KEY, sessionId);
+      sessionLabel.textContent = "SESSION: " + sessionId;
+      chatHistory = [];
+      localStorage.removeItem(getHistoryStorageKey());
+      chatWindow.innerHTML = "";
+      appendMessage("ai", "Sesi baru dimulai. Silakan ajukan pertanyaan Anda.", false);
+    });
+
+    let requestQueue = Promise.resolve();
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message) return;
+
+      chatInput.value = "";
+      appendMessage("user", message, true);
+
+      requestQueue = requestQueue.then(async () => {
+        isBusy = true;
+        sendBtn.disabled = true;
+        const aiTextEl = appendMessage("ai", "Sedang mengetik...", false);
+
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: message, session: sessionId }),
+          });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            const errMsg = errData.error || ("Terjadi kesalahan (HTTP " + res.status + ").");
+            aiTextEl.parentElement.className = "msg msg-error";
+            aiTextEl.parentElement.querySelector(".msg-label").textContent = "Peringatan";
+            aiTextEl.textContent = errMsg;
+            return;
+          }
+
+          const answerText = (await res.text()).trim() || "Tidak ada balasan dari asisten.";
+          aiTextEl.dataset.rawText = answerText;
+          renderFormattedAiText(aiTextEl, answerText);
+          chatHistory.push({ role: "ai", text: answerText, timestamp: new Date().toISOString() });
+          saveHistory();
+        } catch {
+          aiTextEl.parentElement.className = "msg msg-error";
+          aiTextEl.parentElement.querySelector(".msg-label").textContent = "Peringatan";
+          aiTextEl.textContent = "Gagal terhubung ke server.";
+        } finally {
+          isBusy = false;
+          sendBtn.disabled = false;
+          chatInput.focus();
+          chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+      });
+    });
+
+    // 5. Fitur Receive SMS + Filter Negara
+    let smsListCache = [];
+    let selectedSmsNumber = "";
+    const countryFilter = document.getElementById("countryFilter");
+    const smsGrid = document.getElementById("smsGrid");
+    const smsInboxBox = document.getElementById("smsInboxBox");
+    const smsInboxContent = document.getElementById("smsInboxContent");
+    const inboxTitle = document.getElementById("inboxTitle");
+
+    function renderSmsNumbers() {
+      const selectedCountry = countryFilter.value;
+      const filtered = selectedCountry === "ALL"
+        ? smsListCache
+        : smsListCache.filter(item => item.code === selectedCountry);
+
+      if (!filtered.length) {
+        smsGrid.innerHTML = '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;">Tidak ada nomor untuk negara ini.</div>';
+        return;
+      }
+
+      smsGrid.innerHTML = "";
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "sms-card";
+
+        const countryEl = document.createElement("div");
+        countryEl.className = "sms-country";
+        countryEl.textContent = (item.flag || "") + " " + item.country + " (" + item.code + ")";
+
+        const numEl = document.createElement("div");
+        numEl.className = "sms-number";
+        numEl.textContent = item.number;
+
+        const btnRow = document.createElement("div");
+        btnRow.style.cssText = "display:flex;gap:8px;margin-top:4px;";
+
+        const readBtn = document.createElement("button");
+        readBtn.type = "button";
+        readBtn.className = "btn btn-sm btn-primary";
+        readBtn.textContent = "Baca SMS";
+        readBtn.addEventListener("click", () => readSmsInbox(item.number));
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-sm";
+        copyBtn.textContent = "Salin";
+        copyBtn.addEventListener("click", () => {
+          navigator.clipboard.writeText(item.number).then(() => {
+            copyBtn.textContent = "Tersalin!";
+            setTimeout(() => { copyBtn.textContent = "Salin"; }, 1200);
+          });
+        });
+
+        btnRow.appendChild(readBtn);
+        btnRow.appendChild(copyBtn);
+        card.appendChild(countryEl);
+        card.appendChild(numEl);
+        card.appendChild(btnRow);
+        smsGrid.appendChild(card);
+      });
+    }
+
+    async function readSmsInbox(number) {
+      selectedSmsNumber = number;
+      smsInboxBox.style.display = "block";
+      inboxTitle.textContent = "Kotak Masuk SMS: " + number;
+      smsInboxContent.textContent = "Mengambil pesan masuk...";
+      isBusy = true;
+
+      try {
+        const res = await fetch("/api/tools/sms?action=read&number=" + encodeURIComponent(number));
+        const data = await res.json();
+        smsInboxContent.textContent = JSON.stringify(data, null, 2);
+      } catch {
+        smsInboxContent.textContent = "Gagal membaca kotak masuk SMS.";
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    document.getElementById("refreshInboxBtn").addEventListener("click", () => {
+      if (selectedSmsNumber) readSmsInbox(selectedSmsNumber);
+    });
+
+    countryFilter.addEventListener("change", renderSmsNumbers);
+    document.getElementById("loadSmsBtn").addEventListener("click", async () => {
+const btn = document.getElementById("loadSmsBtn");
+btn.disabled = true;
+btn.textContent = "Memuat...";
+isBusy = true;
+try {
+const res = await fetch("/api/tools/sms");
+const data = await res.json();
+if (!res.ok || !Array.isArray(data.result)) {
+smsGrid.innerHTML = '' + (data.error || "Gagal memuat daftar nomor.") + '';
+return;
+}
+smsListCache = data.result;
+const countries = new Map();
+smsListCache.forEach(item => {
+if (!countries.has(item.code)) {
+countries.set(item.code, (item.flag || "") + " " + item.country + " (" + item.code + ")");
+}
+});
+countryFilter.innerHTML = 'Semua Negara (' + smsListCache.length + ' Nomor)';
+countries.forEach((label, code) => {
+const opt = document.createElement("option");
+opt.value = code;
+opt.textContent = label;
+countryFilter.appendChild(opt);
+});
+renderSmsNumbers();
+} catch {
+smsGrid.innerHTML = 'Koneksi gagal saat memuat SMS.';
+} finally {
+btn.disabled = false;
+btn.textContent = "Muat Daftar Nomor SMS";
+isBusy = false;
+}
+});
+// 6. Fitur MovieBox Search & Stream + Video Player
+const movieResultBox = document.getElementById("movieResultBox");
+const videoWrap = document.getElementById("videoWrap");
+const moviePlayer = document.getElementById("moviePlayer");
+function findStreamUrl(obj) {
+if (!obj || typeof obj !== "object") return null;
+for (const val of Object.values(obj)) {
+if (typeof val === "string" && val.startsWith("http")) {
+const cleanUrl = val.split("?")[0].toLowerCase();
+if (cleanUrl.endsWith(".mp4") || cleanUrl.endsWith(".m3u8") || cleanUrl.endsWith(".webm")) {
+return val;
+}
+}
+if (typeof val === "object") {
+const found = findStreamUrl(val);
+if (found) return found;
+}
+}
+return null;
+}
+document.getElementById("movieSearchForm").addEventListener("submit", async (e) => {
+e.preventDefault();
+const q = document.getElementById("movieQuery").value.trim();
+if (!q) return;
+movieResultBox.style.display = "block";
+movieResultBox.textContent = "Mencari film...";
+isBusy = true;
+try {
+const res = await fetch("/api/tools/movie-search?query=" + encodeURIComponent(q));
+const data = await res.json();
+movieResultBox.textContent = JSON.stringify(data, null, 2);
+} catch {
+movieResultBox.textContent = "Gagal menghubungi endpoint MovieBox Search.";
+} finally {
+isBusy = false;
+}
+});
+document.getElementById("movieStreamForm").addEventListener("submit", async (e) => {
+e.preventDefault();
+const subjectId = document.getElementById("streamSubjectId").value.trim();
+const path = document.getElementById("streamPath").value.trim();
+if (!subjectId || !path) return;
+movieResultBox.style.display = "block";
+movieResultBox.textContent = "Mengambil stream film...";
+isBusy = true;
+try {
+const res = await fetch("/api/tools/movie-stream?subjectId=" + encodeURIComponent(subjectId) + "&path=" + encodeURIComponent(path));
+const data = await res.json();
+movieResultBox.textContent = JSON.stringify(data, null, 2);
+const streamUrl = findStreamUrl(data);
+if (streamUrl) {
+moviePlayer.src = streamUrl;
+videoWrap.style.display = "block";
+} else {
+videoWrap.style.display = "none";
+}
+} catch {
+movieResultBox.textContent = "Gagal menghubungi endpoint MovieBox Stream.";
+} finally {
+isBusy = false;
+}
+});
+// 7. Fitur All-in-One Downloader
+const dlResultBox = document.getElementById("dlResultBox");
+const dlQuickLinks = document.getElementById("dlQuickLinks");
+function collectHttpLinks(obj, found = []) {
+if (!obj || typeof obj !== "object") return found;
+for (const [key, val] of Object.entries(obj)) {
+if (typeof val === "string" && val.startsWith("http")) {
+found.push({ label: key, url: val });
+} else if (typeof val === "object") {
+collectHttpLinks(val, found);
+}
+}
+return found;
+}
+document.getElementById("downloaderForm").addEventListener("submit", async (e) => {
+e.preventDefault();
+const mediaUrl = document.getElementById("dlUrlInput").value.trim();
+const platform = document.getElementById("dlPlatform").value;
+if (!mediaUrl) return;
+const btn = document.getElementById("dlSubmitBtn");
+btn.disabled = true;
+btn.textContent = "Memproses...";
+dlQuickLinks.innerHTML = "";
+dlResultBox.style.display = "block";
+dlResultBox.textContent = "Mengambil tautan unduhan...";
+isBusy = true;
+try {
+const apiPath = "/api/tools/downloader?platform=" + encodeURIComponent(platform) + "&url=" + encodeURIComponent(mediaUrl);
+const res = await fetch(apiPath);
+const data = await res.json();
+dlResultBox.textContent = JSON.stringify(data, null, 2);
+const links = collectHttpLinks(data).slice(0, 6);
+links.forEach(item => {
+const a = document.createElement("a");
+a.href = item.url;
+a.target = "_blank";
+a.rel = "noopener";
+a.className = "btn btn-sm btn-primary";
+a.textContent = "Unduh (" + item.label + ") ↗";
+dlQuickLinks.appendChild(a);
+});
+} catch {
+dlResultBox.textContent = "Gagal menghubungi endpoint Downloader.";
+} finally {
+btn.disabled = false;
+btn.textContent = "Proses Tautan";
+isBusy = false;
+}
+});
+// 8. Health Check & Dark Mode
+fetch("/api/health")
+.then(r => r.json())
+.then(d => {
+document.getElementById("healthStatus").textContent = d.ok ? "STATUS SERVER: ONLINE" : "STATUS SERVER: GANGGUAN";
+})
+.catch(() => {
+document.getElementById("healthStatus").textContent = "STATUS SERVER: OFFLINE";
+});
+const themeToggle = document.getElementById("themeToggle");
+themeToggle.addEventListener("click", () => {
+const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+if (isDark) {
+document.documentElement.removeAttribute("data-theme");
+themeToggle.textContent = "🌓 Mode Gelap";
+} else {
+document.documentElement.setAttribute("data-theme", "dark");
+themeToggle.textContent = "☀️ Mode Terang";
+}
+});
+  </script>
+</body>
+</html>
