@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "assisten-putzzpedia-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "IWAW_BASE_URL": "https://iwaw.my.id",
+    "JERE_BASE_URL": "https://jerexd.my.id"
+  }
+}
