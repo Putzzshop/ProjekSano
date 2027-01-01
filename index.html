@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-font="classic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>PutzzPedia - Pterodactyl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Share+Tech+Mono&family=Caveat:wght@600&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* ============================================================
+   PutzzPedia - Pterodactyl
+   ============================================================ */
+:root{
+  --paper:#EFE7D6;
+  --paper-2:#FAF5E8;
+  --paper-3:#E6DCC6;
+  --ink:#221A10;
+  --ink-soft:#6B5F4C;
+  --ink-faint:#9A8D77;
+  --line:#D5C9AE;
+  --line-soft:#E4DAC4;
+  --red:#B0402B;
+  --blue:#2E4B7B;
+  --green:#3C7654;
+  --amber:#A9761D;
+  --shadow:2px 2px 0 rgba(34,26,16,.10);
+  --shadow-lg:4px 4px 0 rgba(34,26,16,.12);
+  --serif:'Libre Baskerville',Georgia,'Times New Roman',serif;
+  --sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --mono:'Share Tech Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --hand:'Caveat','Bradley Hand',cursive;
+  --wall-fade:rgba(239,231,214,.84);
+}
+[data-theme="dark"]{
+  --paper:#1A1611;
+  --paper-2:#231E17;
+  --paper-3:#2E271B;
+  --ink:#F0E7D2;
+  --ink-soft:#BCAF95;
+  --ink-faint:#93866D;
+  --line:#43392A;
+  --line-soft:#332C20;
+  --red:#DD6A52;
+  --blue:#8FB0E0;
+  --green:#7BBE92;
+  --amber:#D8A956;
+  --shadow:2px 2px 0 rgba(0,0,0,.55);
+  --shadow-lg:4px 4px 0 rgba(0,0,0,.6);
+  --wall-fade:rgba(18,16,13,.9);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);color:var(--ink);min-height:100vh;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(circle at 18% 6%, rgba(255,255,255,.5), transparent 42%),
+    radial-gradient(circle at 88% 74%, rgba(206,186,146,.28), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(122,102,72,.05) 0 1px, transparent 1px 26px);
+  padding:0 0 96px;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  transition:background-color .25s,color .25s;
+}
+[data-theme="dark"] body{
+  background-image:
+    radial-gradient(circle at 20% 4%, rgba(255,255,255,.05), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(120,90,40,.10), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(255,240,210,.035) 0 1px, transparent 1px 26px);
+}
+body.has-wall{background-image:none;background-color:transparent}
+#wall{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;
+  opacity:0;transition:opacity .35s;pointer-events:none}
+#wall.on{opacity:1}
+#wall::after{content:"";position:absolute;inset:0;background:var(--wall-fade)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.45;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.12'/></svg>")}
+[data-theme="dark"] .grain{opacity:.28;mix-blend-mode:screen}
+#app{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:0 14px}
+
+/* ---------------- top bar ---------------- */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:12px 2px 10px;background:linear-gradient(180deg,var(--paper) 72%,transparent 100%);
+  backdrop-filter:blur(7px);border-bottom:1px dashed var(--line)}
+.seal{flex:0 0 auto;width:58px;height:58px;border:2px solid var(--red);border-radius:50%;
+  color:var(--red);display:grid;place-items:center;text-align:center;line-height:1.05;
+  font-family:var(--serif);font-size:6.8px;letter-spacing:.2px;transform:rotate(-8deg);
+  background:radial-gradient(circle,rgba(176,64,43,.07),transparent 70%);position:relative;text-transform:uppercase}
+.seal::after{content:"";position:absolute;inset:5px;border:1px dashed rgba(176,64,43,.5);border-radius:50%}
+.seal b{display:block;font-size:8px;letter-spacing:.2px;font-weight:700;line-height:1.2}
+.clockwrap{text-align:right;flex:1 1 auto;min-width:0}
+.clock{font-family:var(--mono);font-size:32px;line-height:1;letter-spacing:1.5px;
+  font-variant-numeric:tabular-nums;color:var(--ink)}
+.clock .sep{opacity:.35;animation:blink 2s steps(1,end) infinite}
+@keyframes blink{0%,49%{opacity:.9}50%,100%{opacity:.2}}
+.clock-line{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:3px}
+.wib{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--paper-2);background:var(--red);
+  padding:1px 5px;border-radius:2px}
+.dateline{font-size:10px;color:var(--ink-soft);letter-spacing:.4px;font-weight:600;text-transform:uppercase}
+
+/* ---------------- hero ---------------- */
+.hero{margin-top:14px;border:1px solid var(--line);border-radius:4px;background:var(--paper-2);
+  box-shadow:var(--shadow-lg);overflow:hidden;position:relative}
+.hero-in{padding:16px 16px 4px;position:relative;z-index:2}
+.hero h1{font-family:var(--serif);font-size:27px;margin:0;letter-spacing:-.3px;line-height:1.05}
+.hero .sub{font-family:var(--mono);font-size:10px;letter-spacing:2.4px;text-transform:uppercase;
+  color:var(--ink-faint);margin-top:6px}
+.hero .stamp{position:absolute;top:14px;right:14px;border:1px solid var(--red);color:var(--red);
+  font-family:var(--mono);font-size:7.5px;letter-spacing:1px;padding:2px 5px;border-radius:2px;
+  transform:rotate(4deg);text-transform:uppercase}
+.stage{height:182px;display:grid;place-items:center;perspective:720px;margin-top:4px;position:relative}
+.stage::after{content:"";position:absolute;bottom:20px;width:132px;height:16px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.20),rgba(0,0,0,0) 72%);filter:blur(1px)}
+[data-theme="dark"] .stage::after{background:radial-gradient(ellipse,rgba(0,0,0,.6),rgba(0,0,0,0) 72%)}
+.vpsbox{position:relative;width:112px;height:64px;transform-style:preserve-3d;
+  animation:spinY 18s linear infinite}
+@keyframes spinY{
+  0%{transform:rotateX(-18deg) rotateY(0deg)}
+  100%{transform:rotateX(-18deg) rotateY(360deg)}
+}
+.face{position:absolute;border:1px solid var(--line);background-color:var(--paper-3);
+  background-image:repeating-linear-gradient(90deg,rgba(128,128,128,.10) 0 1px,transparent 1px 8px);
+  box-shadow:inset 0 0 12px rgba(0,0,0,.05)}
+[data-theme="dark"] .face{box-shadow:inset 0 0 14px rgba(0,0,0,.55)}
+.f-front,.f-back,.f-left,.f-right{width:112px;height:64px}
+.f-front{transform:translateZ(56px);
+  background-image:linear-gradient(180deg,var(--paper-2),var(--paper-3))}
+.f-back{transform:rotateY(180deg) translateZ(56px)}
+.f-left{transform:rotateY(-90deg) translateZ(56px)}
+.f-right{transform:rotateY(90deg) translateZ(56px)}
+.f-top{width:112px;height:112px;transform:rotateX(90deg) translateZ(32px);
+  background-image:linear-gradient(135deg,var(--paper-2),var(--paper-3))}
+.f-bot{width:112px;height:112px;transform:rotateX(-90deg) translateZ(32px)}
+.face .led{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 5px currentColor;animation:led 1.9s infinite}
+.face .led:nth-child(2){left:20px;top:13px;animation-delay:.35s;background:var(--amber)}
+.face .led:nth-child(3){left:20px;top:23px;animation-delay:.7s;background:var(--blue)}
+.face .led:nth-child(4){right:16px;top:13px;animation-delay:1s}
+.face .led:nth-child(1){left:20px;top:3px;display:none}
+.face .slot{position:absolute;right:12px;bottom:10px;width:34px;height:3px;border-radius:1px;
+  background:repeating-linear-gradient(90deg,rgba(128,128,128,.55) 0 3px,transparent 3px 6px);opacity:.6}
+@keyframes led{0%,100%{opacity:.22}50%{opacity:1}}
+.hero-foot{display:flex;gap:14px;border-top:1px dashed var(--line);padding:9px 16px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.6px;color:var(--ink-soft);text-transform:uppercase}
+.hero-foot b{color:var(--ink);font-weight:600}
+
+/* trading line */
+.chart-wrap{margin:0 12px 12px;border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:8px 8px 4px;position:relative}
+.chart-top{display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faint)}
+.chart-top .v{color:var(--green);font-size:10px}
+svg.chart{display:block;width:100%;height:72px}
+.chart .grid line{stroke:var(--line);stroke-width:.5;stroke-dasharray:2 4;opacity:.7}
+.chart .area{fill:url(#gradA);opacity:.5}
+.chart .line{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:900;stroke-dashoffset:900;animation:draw 7s linear infinite}
+@keyframes draw{0%{stroke-dashoffset:900}70%{stroke-dashoffset:0}100%{stroke-dashoffset:-900}}
+.chart .ghost{fill:none;stroke:var(--green);stroke-width:1.4;opacity:.22;stroke-linejoin:round}
+.chart .dot{fill:var(--green)}
+
+/* ---------------- generic ---------------- */
+.sec{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-family:var(--serif);
+  font-size:12.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-soft)}
+.sec::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+[data-font="hand"] .sec{font-size:16px;letter-spacing:.8px}
+.tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.7px;text-transform:uppercase;
+  border:1px solid var(--line);padding:1px 5px;border-radius:2px;color:var(--ink-faint);background:rgba(128,128,128,.06)}
+.tag.live{color:var(--green);border-color:rgba(60,118,84,.45)}
+.tag.live::before{content:"\25CF";margin-right:4px;animation:pulse 1.8s infinite;font-size:6px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:3px;
+  box-shadow:var(--shadow);padding:13px 14px;position:relative}
+.card.tight{padding:11px 12px}
+.card::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;
+  background:repeating-linear-gradient(90deg,rgba(128,128,128,.16) 0 3px,transparent 3px 7px);opacity:.5}
+.dim{color:var(--ink-soft)}
+.small{font-size:11.5px}
+.tiny{font-size:10.5px;letter-spacing:.3px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.strong{font-weight:700}
+.c-red{color:var(--red)}.c-green{color:var(--green)}.c-blue{color:var(--blue)}.c-amber{color:var(--amber)}
+
+/* profile */
+.profile{display:flex;gap:12px;align-items:center}
+.avatar{width:44px;height:44px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--serif);font-size:18px;color:var(--ink);background:
+  repeating-linear-gradient(45deg,rgba(128,128,128,.10) 0 3px,transparent 3px 6px),var(--paper-3);
+  border:1px solid var(--line)}
+.pname{font-family:var(--serif);font-size:14.5px;line-height:1.2}
+.pmeta{font-size:10.5px;color:var(--ink-soft);margin-top:2px}
+.badge{font-family:var(--mono);font-size:8.5px;letter-spacing:.8px;border:1px solid var(--red);
+  color:var(--red);padding:1px 5px;border-radius:2px;text-transform:uppercase;display:inline-block;
+  transform:rotate(-2deg)}
+
+/* stat grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:var(--paper-2);border:1px solid var(--line);border-radius:3px;padding:9px 10px;box-shadow:var(--shadow)}
+.stat .k{font-family:var(--mono);font-size:8.5px;letter-spacing:1px;color:var(--ink-faint);text-transform:uppercase}
+.stat .v{font-family:var(--mono);font-size:18px;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .s{font-size:10px;color:var(--ink-soft);margin-top:1px}
+
+/* bars */
+.bar{height:7px;background:var(--paper-3);border:1px solid var(--line-soft);border-radius:2px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ink);transition:width .45s ease;position:relative}
+.bar>i::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1px,transparent 1px 4px)}
+.bar>i.ok{background:var(--green)}.bar>i.warn{background:var(--amber)}.bar>i.bad{background:var(--red)}
+.barrow{display:flex;align-items:center;gap:8px;margin-top:5px}
+.barrow .lbl{font-family:var(--mono);font-size:9px;color:var(--ink-faint);width:30px;letter-spacing:.5px}
+.barrow .bar{flex:1}
+.barrow .val{font-family:var(--mono);font-size:9px;color:var(--ink-soft);text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto;min-width:74px}
+
+/* node & server */
+.nlist{display:flex;flex-direction:column;gap:9px}
+.node-h{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink-faint);flex:0 0 auto}
+.dot.on{background:var(--green);box-shadow:0 0 0 2px rgba(60,118,84,.16)}
+.dot.off{background:var(--red)}
+.nname{font-family:var(--serif);font-size:13px}
+.nloc{font-family:var(--mono);font-size:8.5px;letter-spacing:.8px;color:var(--ink-faint);text-transform:uppercase}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.spec .sk{font-family:var(--mono);font-size:8.5px;letter-spacing:.6px;color:var(--ink-faint);text-transform:uppercase;padding-top:1px}
+.spec .sv{font-size:10.5px;color:var(--ink);text-align:right}
+
+.srv{border-left:3px solid var(--line)}
+.srv.run{border-left-color:var(--green)}
+.srv.off{border-left-color:var(--red)}
+.srv.ins{border-left-color:var(--amber)}
+.srv-h{display:flex;align-items:baseline;gap:8px}
+.srv-name{font-family:var(--serif);font-size:13.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.state{font-family:var(--mono);font-size:8.5px;letter-spacing:.8px;text-transform:uppercase;padding:1px 5px;
+  border-radius:2px;border:1px solid var(--line);color:var(--ink-soft)}
+.state.running{color:var(--green);border-color:rgba(60,118,84,.5);background:rgba(60,118,84,.08)}
+.state.offline,.state.stopped{color:var(--red);border-color:rgba(176,64,43,.4);background:rgba(176,64,43,.06)}
+.state.installing,.state.starting{color:var(--amber);border-color:rgba(169,118,29,.45);background:rgba(169,118,29,.08)}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.chip{font-family:var(--mono);font-size:9px;letter-spacing:.3px;border:1px dashed var(--line);
+  padding:2px 6px;border-radius:2px;color:var(--ink-soft);background:rgba(128,128,128,.05)}
+.chip b{color:var(--ink);font-weight:600}
+.addr{font-family:var(--mono);font-size:10.5px;color:var(--blue);margin-top:8px;word-break:break-all;
+  display:flex;align-items:center;gap:6px}
+
+/* buttons */
+.btn{font-family:var(--sans);font-size:11.5px;font-weight:600;border:1px solid var(--line);
+  background:var(--paper-2);color:var(--ink);padding:8px 12px;border-radius:3px;cursor:pointer;
+  box-shadow:2px 2px 0 rgba(0,0,0,.10);transition:transform .06s,box-shadow .06s;line-height:1.1;
+  display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn:disabled{opacity:.55}
+.btn.primary{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.ghost{background:transparent;box-shadow:none;border-style:dashed}
+.btn.block{width:100%;padding:12px;font-size:12.5px}
+.btn.sm{padding:6px 9px;font-size:10.5px;box-shadow:1px 1px 0 rgba(0,0,0,.1)}
+.btn-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.btn-row.two{grid-template-columns:1fr 1fr}
+
+/* notice */
+.notice{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--red);
+  border-radius:3px;box-shadow:var(--shadow);padding:12px 14px}
+.notice-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.notice-h .t{font-family:var(--serif);font-size:12px;letter-spacing:1.2px;text-transform:uppercase}
+.notice ol{margin:0;padding-left:18px}
+.notice li{font-size:11.5px;line-height:1.65;color:var(--ink-soft);margin-bottom:1px}
+
+/* steps */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:11px;padding:9px 0;border-bottom:1px dotted var(--line-soft)}
+.step:last-child{border:0}
+.step .n{width:22px;height:22px;flex:0 0 auto;border:1px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;font-family:var(--mono);font-size:10px}
+.step .tx{flex:1;min-width:0}
+.step .tt{font-size:11.5px;font-weight:600}
+.step .ds{font-size:10.5px;color:var(--ink-soft);margin-top:2px;line-height:1.5}
+
+/* plans */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.plan{background:var(--paper-2);border:1px solid var(--line);border-radius:3px;padding:11px;cursor:pointer;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .08s}
+.plan:active{transform:translate(1px,1px)}
+.plan.sel{border-color:var(--ink);box-shadow:0 0 0 2px rgba(128,128,128,.18),var(--shadow-lg)}
+.plan.sel::before{content:"DIPILIH";position:absolute;top:0;right:0;background:var(--ink);color:var(--paper-2);
+  font-family:var(--mono);font-size:7.5px;letter-spacing:.7px;padding:2px 5px;border-bottom-left-radius:3px}
+.plan .pn{font-family:var(--serif);font-size:17px;line-height:1}
+.plan .pd{font-family:var(--mono);font-size:9px;color:var(--ink-soft);margin-top:6px;line-height:1.6}
+.plan .pp{font-family:var(--mono);font-size:9.5px;color:var(--red);margin-top:6px;letter-spacing:.5px;
+  border-top:1px dashed var(--line);padding-top:5px}
+.plan.unli{grid-column:span 2}
+.plan.dis{opacity:.45;pointer-events:none}
+
+/* form */
+.field{width:100%;font-family:var(--mono);font-size:12px;padding:10px 11px;border:1px solid var(--line);
+  border-radius:3px;background:rgba(128,128,128,.06);color:var(--ink);outline:none;margin-top:7px}
+.field:focus{border-color:var(--ink)}
+textarea.field{font-size:11.5px;resize:vertical;min-height:64px;line-height:1.55}
+label.lb{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faint)}
+
+/* tabs */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;
+  background:linear-gradient(180deg,transparent,var(--paper) 45%);padding:6px 10px 14px;border-top:1px dashed transparent}
+.tabbar .inner{display:flex;width:100%;max-width:520px;gap:3px;background:var(--paper-2);
+  border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow);padding:4px}
+.tab{flex:1;border:0;background:transparent;padding:7px 2px 6px;border-radius:3px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-faint);
+  font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.2px}
+.tab svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.tab.on{color:var(--ink);background:var(--paper-3);box-shadow:inset 0 0 0 1px var(--line)}
+.tab.on svg{opacity:1}
+
+/* overlay */
+.ov{position:fixed;inset:0;z-index:100;background:rgba(20,17,13,.45);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:14px}
+.sheet{width:100%;max-width:520px;background:var(--paper);border-radius:5px;border:1px solid var(--ink);
+  box-shadow:6px 6px 0 rgba(0,0,0,.22);padding:15px 15px 17px;max-height:88vh;overflow:auto;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sheet h3{font-family:var(--serif);font-size:15px;margin:0}
+.hr{height:1px;border-top:1px dashed var(--line);margin:11px 0}
+
+/* force join */
+.join-hero{text-align:center;padding:4px 0 8px}
+.join-hero .big{font-family:var(--serif);font-size:17px}
+.jchan{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);
+  border-radius:3px;background:var(--paper-2);margin-top:8px;text-decoration:none;color:var(--ink)}
+.jchan .ic{width:24px;height:24px;border-radius:50%;background:var(--paper-3);display:grid;place-items:center;
+  font-family:var(--mono);font-size:10px;color:var(--ink-soft)}
+.jchan .t{flex:1;font-size:11.5px;font-weight:600}
+.jchan .go{font-family:var(--mono);font-size:8.5px;color:var(--blue);border:1px solid var(--line);padding:2px 6px;border-radius:2px}
+
+/* ticket */
+.ticket{background:var(--paper-2);border:1px solid var(--line);border-radius:3px;padding:12px;
+  position:relative;box-shadow:var(--shadow-lg)}
+.ticket::before,.ticket::after{content:"";position:absolute;width:12px;height:12px;background:var(--paper);
+  border-radius:50%;top:50%;transform:translateY(-50%)}
+.ticket::before{left:-7px;border-right:1px solid var(--line)}
+.ticket::after{right:-7px;border-left:1px solid var(--line)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted var(--line-soft)}
+.kv:last-child{border:0}
+.kv .k{font-family:var(--mono);font-size:9px;letter-spacing:.8px;color:var(--ink-faint);text-transform:uppercase}
+.kv .v{font-family:var(--mono);font-size:11px;text-align:right;word-break:break-all}
+
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(10px);z-index:200;
+  background:var(--ink);color:var(--paper-2);font-size:11.5px;padding:9px 14px;border-radius:3px;
+  opacity:0;transition:.2s;pointer-events:none;max-width:88%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.skeleton{height:12px;background:linear-gradient(90deg,var(--paper-3),var(--line-soft),var(--paper-3));
+  background-size:200% 100%;animation:sh 1.3s infinite;border-radius:2px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.ma{margin-top:10px;border:1px solid var(--red);background:rgba(176,64,43,.09);
+  color:var(--red);font-size:11px;padding:8px 10px;border-radius:3px}
+.logrow{display:flex;gap:8px;padding:6px 0;border-bottom:1px dotted var(--line-soft);font-size:10.5px}
+.logrow .la{font-family:var(--mono);font-size:9px;color:var(--ink-faint);flex:0 0 58px}
+.switch{width:38px;height:20px;border-radius:11px;border:1px solid var(--line);background:var(--paper-3);
+  position:relative;cursor:pointer;flex:0 0 auto;transition:.15s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:var(--ink-faint);transition:.15s}
+.switch.on{background:rgba(60,118,84,.2);border-color:var(--green)}
+.switch.on::after{left:20px;background:var(--green)}
+.empty{text-align:center;padding:26px 10px;color:var(--ink-faint)}
+
+/* admin zone controls */
+.seg{display:flex;gap:5px;margin-top:7px}
+.seg button{flex:1;font-family:var(--mono);font-size:10px;letter-spacing:.4px;padding:8px 4px;cursor:pointer;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);border-radius:3px}
+.seg button.on{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
+.wall-prev{height:88px;border:1px dashed var(--line);border-radius:3px;margin-top:8px;
+  background-size:cover;background-position:center;background-color:var(--paper-3);
+  display:grid;place-items:center;font-family:var(--mono);font-size:9.5px;color:var(--ink-faint);
+  letter-spacing:1px;overflow:hidden}
+.wall-prev span{padding:3px 7px;background:rgba(128,128,128,.14);border-radius:2px}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<div class="grain"></div>
+<div id="app">
+  <header class="topbar">
+    <div class="seal">Putzz<b>Pedia</b></div>
+    <div class="clockwrap">
+      <div class="clock"><span id="ck-h">00</span><span class="sep">:</span><span id="ck-m">00</span><span class="sep">:</span><span id="ck-s">00</span></div>
+      <div class="clock-line">
+        <span class="dateline" id="ck-date">-</span>
+        <span class="wib">WIB</span>
+      </div>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="tabbar"><div class="inner" id="tabs"></div></nav>
+<div id="overlay"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   PutzzPedia - Pterodactyl  |  Mini App
+   Vanilla JS. Tanpa emoji.
+   ============================================================ */
+const TG = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+const S = {
+  mock: !TG || !TG.initData,
+  boot: null, tab: 'home', plans: [], sel: null,
+  panels: [], admin: null, appearance: null,
+  timerClock: null, timerPoll: null
+};
+
+const ICON = {
+  home: '<svg viewBox="0 0 24 24"><path d="M3 10.6 12 3.2l9 7.4"/><path d="M5.4 10v10.2h13.2V10"/></svg>',
+  panel: '<svg viewBox="0 0 24 24"><rect x="3.2" y="4" width="17.6" height="6"/><rect x="3.2" y="14" width="17.6" height="6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.1 5.1l2.1 2.1M16.8 16.8l2.1 2.1M18.9 5.1l-2.1 2.1M7.2 16.8l-2.1 2.1"/></svg>'
+};
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+
+function bytes(n) {
+  n = Number(n) || 0;
+  const u = ['B','KB','MB','GB','TB']; let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i < 2 ? Math.round(n) : n.toFixed(1)) + ' ' + u[i];
+}
+function dur(sec) {
+  sec = Math.max(0, Math.floor(Number(sec) || 0));
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600),
+        m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (d) return d + 'd ' + h + 'h ' + m + 'm';
+  if (h) return h + 'h ' + m + 'm';
+  if (m) return m + 'm ' + s + 's';
+  return s + 's';
+}
+function ago(ts) {
+  if (!ts) return '-';
+  const d = Math.floor(Date.now() / 1000 - ts);
+  if (d < 60) return 'baru saja';
+  if (d < 3600) return Math.floor(d / 60) + ' menit lalu';
+  if (d < 86400) return Math.floor(d / 3600) + ' jam lalu';
+  return Math.floor(d / 86400) + ' hari lalu';
+}
+function leftDays(ts) {
+  if (!ts) return '-';
+  const d = Math.ceil((ts - Date.now() / 1000) / 86400);
+  return d > 0 ? d + ' hari' : 'kadaluarsa';
+}
+const barPct = p => Math.max(0, Math.min(100, Number(p) || 0));
+const barClass = p => { p = Number(p) || 0; return p >= 88 ? 'bad' : p >= 65 ? 'warn' : 'ok'; };
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function haptic(kind) { try { TG.HapticFeedback.impactOccurred(kind || 'light'); } catch (e) {} }
+
+/* ---------------- clock ---------------- */
+function startClock() {
+  const tick = () => {
+    const d = new Date();
+    $('#ck-h').textContent = pad(d.getHours());
+    $('#ck-m').textContent = pad(d.getMinutes());
+    $('#ck-s').textContent = pad(d.getSeconds());
+    const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const mon = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    $('#ck-date').textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' + mon[d.getMonth()] + ' ' + d.getFullYear();
+  };
+  tick(); clearInterval(S.timerClock); S.timerClock = setInterval(tick, 500);
+}
+
+/* ---------------- appearance ---------------- */
+const FONTS = {
+  classic: { serif: "'Libre Baskerville',Georgia,serif", sans: "'Plus Jakarta Sans',system-ui,sans-serif" },
+  modern:  { serif: "'Space Grotesk',system-ui,sans-serif", sans: "'Space Grotesk',system-ui,sans-serif" },
+  mono:    { serif: "'JetBrains Mono',monospace", sans: "'JetBrains Mono',monospace" },
+  hand:    { serif: "'Caveat','Bradley Hand',cursive", sans: "'Plus Jakarta Sans',system-ui,sans-serif" }
+};
+
+function applyAppearance(a) {
+  a = a || {};
+  const d = document.documentElement;
+  d.dataset.theme = a.theme === 'dark' ? 'dark' : 'light';
+  d.dataset.font = FONTS[a.font] ? a.font : 'classic';
+  const f = FONTS[d.dataset.font];
+  d.style.setProperty('--serif', f.serif);
+  d.style.setProperty('--sans', f.sans);
+  const wall = $('#wall');
+  if (a.wallpaper) {
+    wall.style.backgroundImage = 'url("' + a.wallpaper + '")';
+    wall.classList.add('on'); document.body.classList.add('has-wall');
+  } else {
+    wall.classList.remove('on'); wall.style.backgroundImage = 'none';
+    document.body.classList.remove('has-wall');
+  }
+  try { if (TG) TG.setBackgroundColor(a.theme === 'dark' ? '#14120F' : '#EFE7D6'); } catch (e) {}
+  S.appearance = a;
+}
+
+/* ---------------- api ---------------- */
+async function api(path, method = 'GET', body) {
+  if (S.mock) return mockApi(path, method, body);
+  const res = await fetch(path, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'X-Init-Data': (TG && TG.initData) || '' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let j; try { j = await res.json(); } catch (e) { throw new Error('Respon server tidak valid'); }
+  if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan');
+  return j.data;
+}
+
+/* ============================================================
+   MOCK (dipakai saat dibuka di browser biasa)
+   ============================================================ */
+const M = { host: null, nodes: null, panels: null, uptime: 86400 * 3 + 4211,
+  appearance: { theme: 'light', font: 'classic', wallpaper: '', notice: '' } };
+
+function mockInit() {
+  M.host = { cpu: 24.6, cpu_cores: 8, cpu_phys: 4, cpu_spec: 'AMD EPYC 7B13 64-Core Processor',
+    cpu_freq: 2450, ram_total: 16 * 1024 ** 3, ram_used: 6.4 * 1024 ** 3, ram_percent: 40,
+    swap_total: 2 * 1024 ** 3, swap_used: 0.1 * 1024 ** 3, disk_total: 240 * 1024 ** 3,
+    disk_used: 78 * 1024 ** 3, disk_percent: 32.5, load: [0.42, 0.55, 0.61],
+    os: 'Ubuntu 22.04.4 LTS', kernel: '5.15.0-119-generic', hostname: 'putzz-vps-sg',
+    uptime: 86400 * 41 + 7300, uptime_text: '41d 2h 1m', ts: Date.now() };
+  M.nodes = [
+    { id: 1, ptero_id: 1, name: 'Singapore Node', location: 'Singapore', fqdn: 'sg1.putzzpedia.com',
+      cpu_spec: 'AMD EPYC 7B13 - 8 vCore', ram_spec: '32 GB DDR4 ECC', disk_spec: '480 GB NVMe',
+      online: true, cpu: 37.4, ram_used: 12.6 * 1024 ** 3, ram_total: 32 * 1024 ** 3, ram_percent: 39.4,
+      uptime: 86400 * 12 + 3600, uptime_text: '12d 1h 0m', alloc_used: 34, alloc_free: 66, servers: 34, max_servers: 100 },
+    { id: 2, ptero_id: 2, name: 'Jakarta Node', location: 'Jakarta', fqdn: 'jkt1.putzzpedia.com',
+      cpu_spec: 'Intel Xeon E5-2680 v4 - 12 vCore', ram_spec: '48 GB DDR4', disk_spec: '960 GB NVMe',
+      online: true, cpu: 18.2, ram_used: 9.1 * 1024 ** 3, ram_total: 48 * 1024 ** 3, ram_percent: 19,
+      uptime: 86400 * 5 + 7200, uptime_text: '5d 2h 0m', alloc_used: 11, alloc_free: 89, servers: 11, max_servers: 100 }
+  ];
+  M.panels = [
+    { id: 12, name: 'paper-1gb-4821', plan: '1gb', identifier: 'a1b2c3d4', ram_limit: 1024, cpu_limit: 100,
+      disk_limit: 5120, ram_limit_text: '1 GB', cpu_limit_text: '100%', disk_limit_text: '5 GB',
+      node: 'Singapore Node', node_location: 'Singapore', address: 'sg1.putzzpedia.com:25565',
+      created_at: Date.now() / 1000 - 86400 * 4, expires_at: Date.now() / 1000 + 86400 * 26,
+      suspended: false, state: 'running',
+      live: { state: 'running', cpu: 41.2, ram: 512 * 1024 ** 2, disk: 780 * 1024 ** 2, uptime: 9360000,
+              uptime_text: '2h 36m', net_in: 1.2e8, net_out: 9.4e7, live: true } },
+    { id: 9, name: 'survival-3gb', plan: '3gb', identifier: 'e5f6g7h8', ram_limit: 3072, cpu_limit: 200,
+      disk_limit: 15360, ram_limit_text: '3 GB', cpu_limit_text: '200%', disk_limit_text: '15 GB',
+      node: 'Jakarta Node', node_location: 'Jakarta', address: 'jkt1.putzzpedia.com:25570',
+      created_at: Date.now() / 1000 - 86400 * 11, expires_at: Date.now() / 1000 + 86400 * 19,
+      suspended: false, state: 'offline',
+      live: { state: 'offline', cpu: 0, ram: 0, disk: 1240 * 1024 ** 2, uptime: 0, uptime_text: '0m',
+              net_in: 0, net_out: 0, live: true } }
+  ];
+}
+
+function mockPlans() {
+  const base = [['1gb','1 GB',1024,100,5120], ['2gb','2 GB',2048,150,10240], ['3gb','3 GB',3072,200,15360],
+    ['4gb','4 GB',4096,250,20480], ['5gb','5 GB',5120,300,25600], ['6gb','6 GB',6144,350,30720],
+    ['7gb','7 GB',7168,400,35840], ['8gb','8 GB',8192,450,40960], ['unli','Unlimited',0,0,0]];
+  return base.map(function (r) {
+    const key = r[0], name = r[1], ram = r[2], cpu = r[3], disk = r[4];
+    return { key: key, name: name, ram: ram, cpu: cpu, disk: disk, price: 0, enabled: true,
+      ram_text: ram ? (ram / 1024) + ' GB' : 'Unlimited',
+      cpu_text: cpu ? cpu + '%' : 'Unlimited',
+      disk_text: disk ? (disk / 1024) + ' GB' : 'Unlimited' };
+  });
+}
+
+function mockTick() {
+  const r = (a) => (Math.random() - 0.5) * a;
+  M.uptime += 3;
+  M.host.cpu = Math.max(2, Math.min(97, M.host.cpu + r(6)));
+  M.host.ram_used = Math.max(1e9, Math.min(M.host.ram_total * .95, M.host.ram_used + r(2e8)));
+  M.host.ram_percent = +(M.host.ram_used / M.host.ram_total * 100).toFixed(1);
+  M.nodes.forEach(n => {
+    n.cpu = Math.max(1, Math.min(96, n.cpu + r(7)));
+    n.ram_used = Math.max(1e9, Math.min(n.ram_total * .97, n.ram_used + r(3e8)));
+    n.ram_percent = +(n.ram_used / n.ram_total * 100).toFixed(1);
+  });
+  M.panels.forEach(p => {
+    if (p.live.state === 'running') {
+      p.live.cpu = Math.max(0, Math.min(220, p.live.cpu + r(12)));
+      p.live.ram = Math.max(2e8, Math.min(p.ram_limit ? p.ram_limit * 1024 ** 2 * .98 : 3e9, p.live.ram + r(6e7)));
+      p.live.uptime += 3000; p.live.uptime_text = dur(p.live.uptime / 1000);
+    }
+  });
+}
+
+const NOTICE_DEFAULT = [
+  'Satu akun Telegram maksimal 2 panel aktif.',
+  'Dilarang memakai panel untuk aktivitas ilegal (DDoS, phishing, carding, mining).',
+  'Panel berlaku 30 hari, lewat masa aktif akan disuspend otomatis.',
+  'Simpan email dan password panel - hanya ditampilkan sekali.',
+  'Pelanggaran peraturan berakibat ban permanen tanpa pemberitahuan.'
+].join('\n');
+
+function mockBootstrap() {
+  mockInit();
+  return {
+    user: { id: 123456789, first_name: 'Rizky', username: 'rizkydev', is_admin: true,
+            photo_url: null, created_at: Date.now() / 1000 - 86400 * 30, banned: false },
+    brand: { name: 'PutzzPedia', panel_name: 'PutzzPedia Hosting',
+             panel_url: 'https://panel.putzzpedia.com', maintenance: false,
+             maintenance_text: '', welcome: 'Buat panel Pterodactyl otomatis dalam hitungan detik.',
+             title: 'PutzzPedia - Pterodactyl' },
+    appearance: { theme: M.appearance.theme, font: M.appearance.font,
+                  wallpaper: M.appearance.wallpaper, notice: M.appearance.notice || NOTICE_DEFAULT },
+    force_join: { required: false, joined: true,
+      channels: [{ title: 'PutzzPedia Updates', url: 'https://t.me/telegram' },
+                 { title: 'PutzzPedia Store', url: 'https://t.me/telegram' }], missing: [] },
+    plans: mockPlans(),
+    limit: { max: 2, used: 2 },
+    host: M.host,
+    bot: { uptime: M.uptime, uptime_text: dur(M.uptime), started_at: Date.now() / 1000 - M.uptime,
+           username: 'putzzpedia_bot', version: '1.1.0', python: '3.12', online: true, ping: 38 },
+    nodes: M.nodes, panels: M.panels,
+    global: { users: 1284, panels: 2190, nodes: 2, ram: 4194304, disk: 20971520 },
+    server_time: Date.now()
+  };
+}
+
+async function mockApi(path, method, body) {
+  await new Promise(r => setTimeout(r, 200));
+  if (path.startsWith('/api/bootstrap')) return mockBootstrap();
+  if (path.startsWith('/api/live')) {
+    mockTick();
+    return { host: M.host, nodes: M.nodes, panels: M.panels,
+      bot: { uptime: M.uptime, uptime_text: dur(M.uptime), online: true }, server_time: Date.now() };
+  }
+  if (path === '/api/verify-join') return { required: false, joined: true, channels: [], missing: [] };
+  if (path === '/api/panels' && method === 'POST') {
+    const plan = mockPlans().find(p => p.key === body.plan) || mockPlans()[0];
+    const id = 100 + Math.floor(Math.random() * 900);
+    const p = { id: id, name: body.name || ('server-' + id), plan: plan.key,
+      identifier: Math.random().toString(16).slice(2, 10),
+      ram_limit: plan.ram, cpu_limit: plan.cpu, disk_limit: plan.disk,
+      ram_limit_text: plan.ram_text, cpu_limit_text: plan.cpu_text, disk_limit_text: plan.disk_text,
+      node: M.nodes[0].name, node_location: M.nodes[0].location,
+      address: M.nodes[0].fqdn + ':' + (25600 + Math.floor(Math.random() * 200)),
+      created_at: Date.now() / 1000, expires_at: Date.now() / 1000 + 86400 * 30, suspended: false,
+      state: 'installing', live: { state: 'installing', cpu: 0, ram: 0, disk: 0, uptime: 0, uptime_text: '0m', net_in: 0, net_out: 0, live: false } };
+    M.panels.unshift(p);
+    return { panel_id: id, name: p.name, identifier: p.identifier, email: 'u123456789@putzzpedia.local',
+      password: 'DemoPass' + Math.floor(Math.random() * 900 + 100),
+      panel_url: 'https://panel.putzzpedia.com', state: 'installing' };
+  }
+  if (/^\/api\/panels\/\d+\/power$/.test(path)) {
+    const id = +path.split('/')[3]; const p = M.panels.find(x => x.id === id);
+    if (p) {
+      p.state = body.signal === 'start' ? 'starting' : (body.signal === 'stop' || body.signal === 'kill') ? 'offline' : 'running';
+      p.live.state = p.state;
+      if (p.state === 'offline') { p.live.cpu = 0; p.live.ram = 0; p.live.uptime = 0; p.live.uptime_text = '0m'; }
+    }
+    return { signal: body.signal };
+  }
+  if (/^\/api\/panels\/\d+\/delete$/.test(path)) {
+    const id = +path.split('/')[3]; M.panels = M.panels.filter(x => x.id !== id); return { deleted: id };
+  }
+  if (/credentials$/.test(path)) {
+    return { email: 'u123456789@putzzpedia.local', password: 'DemoPass123',
+      panel_url: 'https://panel.putzzpedia.com', identifier: 'a1b2c3d4', name: 'panel' };
+  }
+  if (path === '/api/admin/appearance') {
+    Object.assign(M.appearance, body);
+    return { saved: true, appearance: M.appearance };
+  }
+  if (path.startsWith('/api/admin/overview')) return mockAdmin();
+  if (path.startsWith('/api/admin/')) return { saved: true, sent: 1, failed: 0 };
+  return {};
+}
+
+function mockAdmin() {
+  return {
+    stats: { users: 1284, panels: 2190, nodes: 2, ram: 4194304, disk: 20971520 },
+    users: [
+      { id: 123456789, name: 'Rizky', username: 'rizkydev', banned: false, created_at: Date.now() / 1000 - 86400 * 30, panels: 2 },
+      { id: 555000111, name: 'Budi', username: 'budigaming', banned: false, created_at: Date.now() / 1000 - 86400 * 9, panels: 1 },
+      { id: 777222333, name: 'Sari', username: 'sari_ml', banned: true, created_at: Date.now() / 1000 - 86400 * 3, panels: 0 }
+    ],
+    panels: M.panels.map(p => ({ id: p.id, name: p.name, tg_id: 123456789, plan: p.plan, ram: p.ram_limit,
+      created_at: p.created_at, expires_at: p.expires_at, suspended: p.suspended })),
+    logs: [
+      { ts: Date.now() / 1000 - 60, action: 'panel_created', detail: 'panel#12 paper-1gb-4821 plan=1gb' },
+      { ts: Date.now() / 1000 - 900, action: 'power_action', detail: 'panel#9 restart' },
+      { ts: Date.now() / 1000 - 3600, action: 'panel_expired_suspended', detail: 'panel#4 user=555000111' }
+    ],
+    nodes: M.nodes, plans: mockPlans(),
+    settings: { force_join: [{ username: 'putzzpedia_updates', title: 'PutzzPedia Updates' }],
+      maintenance: false, maintenance_text: 'Sedang maintenance', max_panels: '2',
+      welcome: 'Buat panel Pterodactyl otomatis', notice: M.appearance.notice || NOTICE_DEFAULT,
+      theme: M.appearance.theme, font: M.appearance.font, wallpaper: M.appearance.wallpaper },
+    panel_api_ok: true
+  };
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+async function boot() {
+  startClock();
+  if (TG) {
+    try {
+      TG.ready(); TG.expand();
+      TG.setHeaderColor('#EFE7D6');
+      if (TG.disableVerticalSwipes) TG.disableVerticalSwipes();
+    } catch (e) {}
+  }
+  renderSkeleton(); renderTabs();
+  try {
+    S.boot = await api('/api/bootstrap');
+    applyAppearance(S.boot.appearance);
+    S.plans = S.boot.plans || [];
+    S.panels = S.boot.panels || [];
+    if (S.boot.force_join && S.boot.force_join.required && !S.boot.force_join.joined) {
+      renderJoinGate(); return;
+    }
+    const h = (location.hash || '').replace('#', '');
+    const valid = TABS.some(t => t.id === h) && (h !== 'admin' || S.boot.user.is_admin);
+    renderTab(valid ? h : S.tab);
+    startPolling();
+  } catch (e) {
+    $('#main').innerHTML = '<div class="card" style="margin-top:16px">' +
+      '<div class="strong c-red">Gagal memuat data</div>' +
+      '<div class="small dim" style="margin-top:6px">' + esc(e.message) + '</div>' +
+      '<button class="btn block primary" style="margin-top:10px" onclick="boot()">Coba lagi</button></div>';
+  }
+}
+
+function startPolling() {
+  clearInterval(S.timerPoll);
+  S.timerPoll = setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const live = await api('/api/live');
+      if (!live) return;
+      S.boot.host = live.host; S.boot.nodes = live.nodes; S.boot.bot = live.bot || S.boot.bot;
+      S.panels = live.panels || S.panels; S.boot.panels = S.panels;
+      patchLive(live);
+    } catch (e) {}
+  }, 4000);
+}
+
+function renderSkeleton() {
+  $('#main').innerHTML =
+    '<div class="card" style="margin-top:14px"><div class="skeleton" style="width:150px;height:18px"></div>' +
+    '<div class="skeleton" style="width:90px;height:9px;margin-top:8px"></div>' +
+    '<div class="skeleton" style="height:120px;margin-top:12px"></div></div>' +
+    '<div class="sec">memuat</div>' +
+    '<div class="grid2"><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:64px"></div></div>';
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+const TABS = [
+  { id: 'home', ic: ICON.home, label: 'Beranda' },
+  { id: 'panel', ic: ICON.panel, label: 'Panel' },
+  { id: 'create', ic: ICON.plus, label: 'Buat' },
+  { id: 'admin', ic: ICON.gear, label: 'Zona Admin' }
+];
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(t => {
+    const hide = t.id === 'admin' && S.boot && !S.boot.user.is_admin;
+    return '<button class="tab ' + (S.tab === t.id ? 'on' : '') + '" data-tab="' + t.id + '"' +
+      (hide ? ' style="display:none"' : '') + '>' + t.ic + '<span>' + t.label + '</span></button>';
+  }).join('');
+}
+function renderTab(id) {
+  S.tab = id; haptic(); renderTabs();
+  if (id === 'home') renderHome();
+  else if (id === 'panel') renderPanels();
+  else if (id === 'create') renderCreate();
+  else renderAdmin();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { renderTab(tab.dataset.tab); return; }
+  const act = e.target.closest('[data-act]');
+  if (act) handleAction(act.dataset.act, act.dataset, act);
+});
+
+/* ============================================================
+   FORCE JOIN
+   ============================================================ */
+function renderJoinGate() {
+  const fj = S.boot.force_join;
+  $('#overlay').innerHTML = '<div class="ov"><div class="sheet">' +
+    '<div class="join-hero"><div class="big">Satu langkah lagi</div>' +
+    '<div class="small dim" style="margin-top:6px">Join channel di bawah dulu, lalu tekan verifikasi.</div></div>' +
+    '<div class="hr"></div>' +
+    fj.channels.map((c, i) => '<a class="jchan" href="' + esc(c.url) + '" target="_blank">' +
+      '<span class="ic">' + (i + 1) + '</span><span class="t">' + esc(c.title) + '</span>' +
+      '<span class="go">JOIN</span></a>').join('') +
+    '<button class="btn block primary" style="margin-top:14px" data-act="verify-join">Saya sudah join</button>' +
+    '<div class="tiny dim" style="text-align:center;margin-top:8px">verifikasi otomatis oleh bot</div>' +
+    '</div></div>';
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function chart() {
+  const pts = [8,14,11,18,16,24,21,29,26,34,30,38,33,44,40,49,45,54,48,58];
+  let d = '';
+  pts.forEach((y, i) => { d += (i ? 'L' : 'M') + (10 + i * 15) + ' ' + (62 - y); });
+  const last = pts[pts.length - 1];
+  const area = d + 'L' + (10 + (pts.length - 1) * 15) + ' 62L10 62Z';
+  return '<svg class="chart" viewBox="0 0 310 68" preserveAspectRatio="none">' +
+    '<defs><linearGradient id="gradA" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#3C7654" stop-opacity="0.5"/>' +
+      '<stop offset="100%" stop-color="#3C7654" stop-opacity="0"/></linearGradient></defs>' +
+    '<g class="grid"><line x1="0" y1="17" x2="310" y2="17"/>' +
+      '<line x1="0" y1="34" x2="310" y2="34"/><line x1="0" y1="51" x2="310" y2="51"/></g>' +
+    '<path class="area" d="' + area + '"/>' +
+    '<path class="ghost" d="' + d + '"/>' +
+    '<path class="line" d="' + d + '"/>' +
+    '<circle class="dot" r="2.8" cx="' + (10 + (pts.length - 1) * 15) + '" cy="' + (62 - last) + '">' +
+      '<animate attributeName="opacity" values="1;.35;1" dur="2.2s" repeatCount="indefinite"/></circle>' +
+    '</svg>';
+}
+
+function renderHome() {
+  const b = S.boot, h = b.host, bot = b.bot;
+  const nodes = b.nodes || [];
+  const notice = (b.appearance && b.appearance.notice) ? b.appearance.notice : NOTICE_DEFAULT;
+  const maint = b.brand.maintenance
+    ? '<div class="ma">Maintenance aktif - ' + esc(b.brand.maintenance_text || 'sedang perbaikan') + '</div>' : '';
+
+  $('#main').innerHTML = maint +
+  '<section class="hero">' +
+    '<div class="hero-in">' +
+      '<div class="stamp">Pterodactyl</div>' +
+      '<h1>PutzzPedia</h1>' +
+      '<div class="sub">Pterodactyl Panel Manager</div>' +
+      '<div class="stage"><div class="vpsbox">' +
+        '<div class="face f-front"><span class="led"></span><span class="led"></span><span class="led"></span>' +
+          '<span class="slot"></span></div>' +
+        '<div class="face f-back"></div><div class="face f-left"></div><div class="face f-right"></div>' +
+        '<div class="face f-top"></div><div class="face f-bot"></div>' +
+      '</div></div>' +
+    '</div>' +
+    '<div class="chart-wrap">' +
+      '<div class="chart-top"><span>Trafik node - 60 detik</span>' +
+        '<span class="v" id="chart-v">' + (nodes.length ? (nodes[0].cpu || 0) + '%' : '0%') + '</span></div>' +
+      chart() +
+    '</div>' +
+    '<div class="hero-foot"><span>node <b>' + nodes.length + '</b></span>' +
+      '<span>panel <b>' + b.global.panels.toLocaleString('id-ID') + '</b></span>' +
+      '<span>user <b>' + b.global.users.toLocaleString('id-ID') + '</b></span>' +
+      '<span>uptime <b>' + esc(bot.uptime_text) + '</b></span></div>' +
+  '</section>' +
+
+  '<div class="card profile" style="margin-top:12px">' +
+    '<div class="avatar">' + esc((b.user.first_name || 'P')[0].toUpperCase()) + '</div>' +
+    '<div style="flex:1;min-width:0">' +
+      '<div class="pname">' + esc(b.user.first_name) + (b.user.is_admin ? ' <span class="badge">admin</span>' : '') + '</div>' +
+      '<div class="pmeta">' + (b.user.username ? '@' + esc(b.user.username) : 'ID ' + b.user.id) +
+        ' - ' + b.limit.used + '/' + b.limit.max + ' panel dipakai</div>' +
+    '</div>' +
+    '<button class="btn sm primary" data-tab="create">Buat panel</button>' +
+  '</div>' +
+
+  '<h2 class="sec">Iklan &amp; Peraturan</h2>' +
+  '<div class="notice">' +
+    '<div class="notice-h"><span class="t">Wajib dibaca</span><span class="tag">peraturan</span></div>' +
+    '<ol>' + notice.split('\n').filter(Boolean).map(l =>
+      '<li>' + esc(l.replace(/^\d+[.)]\s*/, '')) + '</li>').join('') + '</ol>' +
+  '</div>' +
+
+  '<h2 class="sec">Langkah Pembuatan</h2>' +
+  '<div class="card">' +
+    '<div class="steps">' +
+      '<div class="step"><span class="n">1</span><div class="tx">' +
+        '<div class="tt">Pilih paket RAM</div>' +
+        '<div class="ds">Mulai dari 1 GB sampai Unlimited, sesuai kebutuhan server.</div></div></div>' +
+      '<div class="step"><span class="n">2</span><div class="tx">' +
+        '<div class="tt">Beri nama server</div>' +
+        '<div class="ds">Boleh dikosongkan, sistem akan membuat nama otomatis.</div></div></div>' +
+      '<div class="step"><span class="n">3</span><div class="tx">' +
+        '<div class="tt">Tekan Buat Panel</div>' +
+        '<div class="ds">Proses 5-15 detik, panel dibuat langsung di Pterodactyl.</div></div></div>' +
+      '<div class="step"><span class="n">4</span><div class="tx">' +
+        '<div class="tt">Simpan kredensial dan login</div>' +
+        '<div class="ds">Email dan password hanya tampil sekali. Login lalu tekan Start.</div></div></div>' +
+    '</div>' +
+    '<button class="btn block primary" style="margin-top:10px" data-tab="create">Mulai buat panel</button>' +
+  '</div>' +
+
+  '<h2 class="sec">VPS Bot <span class="tag live">real time</span></h2>' +
+  '<div class="card">' +
+    '<div class="row"><div><div class="nname">' + esc(h.hostname) + '</div>' +
+      '<div class="nloc">' + esc(h.os) + ' - ' + esc(String(h.cpu_cores)) + ' core</div></div>' +
+      '<div style="text-align:right"><div class="mono" style="font-size:20px" id="h-cpu">' + h.cpu + '%</div>' +
+      '<div class="tiny dim">CPU LOAD</div></div></div>' +
+    '<div class="barrow"><span class="lbl">RAM</span>' +
+      '<span class="bar"><i class="' + barClass(h.ram_percent) + '" id="h-rambar" style="width:' + barPct(h.ram_percent) + '%"></i></span>' +
+      '<span class="val" id="h-ram">' + bytes(h.ram_used) + '/' + bytes(h.ram_total) + '</span></div>' +
+    '<div class="barrow"><span class="lbl">DISK</span>' +
+      '<span class="bar"><i class="' + barClass(h.disk_percent) + '" id="h-diskbar" style="width:' + barPct(h.disk_percent) + '%"></i></span>' +
+      '<span class="val" id="h-disk">' + bytes(h.disk_used) + '/' + bytes(h.disk_total) + '</span></div>' +
+    '<div class="grid3" style="margin-top:10px">' +
+      '<div class="stat"><div class="k">RAM</div><div class="v" id="h-rampct">' + h.ram_percent + '%</div></div>' +
+      '<div class="stat"><div class="k">LOAD</div><div class="v" style="font-size:14px" id="h-load">' + h.load.join(' ') + '</div></div>' +
+      '<div class="stat"><div class="k">UPTIME</div><div class="v" style="font-size:13px" id="h-up">' + esc(h.uptime_text) + '</div></div>' +
+    '</div>' +
+    '<div class="spec">' +
+      '<span class="sk">CPU spec</span><span class="sv">' + esc(h.cpu_spec) + '</span>' +
+      '<span class="sk">Kernel</span><span class="sv">' + esc(h.kernel) + '</span>' +
+      '<span class="sk">Runtime</span><span class="sv" id="h-up2">' + esc(h.uptime_text) + '</span>' +
+    '</div>' +
+  '</div>' +
+
+  '<h2 class="sec">Node <span class="tag live">live</span></h2>' +
+  '<div class="nlist">' + (nodes.map(n =>
+    '<div class="card tight">' +
+      '<div class="node-h"><span class="dot ' + (n.online ? 'on' : 'off') + '"></span>' +
+        '<span class="nname">' + esc(n.name) + '</span><span style="flex:1"></span>' +
+        '<span class="nloc">' + esc(n.location) + '</span></div>' +
+      '<div class="barrow"><span class="lbl">CPU</span>' +
+        '<span class="bar"><i class="' + barClass(n.cpu) + '" id="n-' + n.id + '-cpubar" style="width:' + barPct(n.cpu) + '%"></i></span>' +
+        '<span class="val" id="n-' + n.id + '-cpu">' + (n.cpu == null ? '-' : n.cpu + '%') + '</span></div>' +
+      '<div class="barrow"><span class="lbl">RAM</span>' +
+        '<span class="bar"><i class="' + barClass(n.ram_percent) + '" id="n-' + n.id + '-rambar" style="width:' + barPct(n.ram_percent) + '%"></i></span>' +
+        '<span class="val" id="n-' + n.id + '-ram">' + bytes(n.ram_used) + '/' + bytes(n.ram_total) + '</span></div>' +
+      '<div class="chips">' +
+        '<span class="chip">slot <b id="n-' + n.id + '-slot">' + n.alloc_used + '/' + (n.alloc_used + n.alloc_free) + '</b></span>' +
+        '<span class="chip">uptime <b id="n-' + n.id + '-up">' + esc(n.uptime_text) + '</b></span>' +
+        '<span class="chip">' + (n.online ? '<b class="c-green">online</b>' : '<b class="c-red">offline</b>') + '</span></div>' +
+      '<div class="spec">' +
+        '<span class="sk">CPU spec</span><span class="sv">' + esc(n.cpu_spec || '-') + '</span>' +
+        '<span class="sk">RAM spec</span><span class="sv">' + esc(n.ram_spec || '-') + '</span>' +
+        '<span class="sk">Disk spec</span><span class="sv">' + esc(n.disk_spec || '-') + '</span>' +
+      '</div>' +
+    '</div>').join('') || '<div class="card empty">Belum ada node</div>') + '</div>' +
+
+  '<h2 class="sec">Bot</h2>' +
+  '<div class="grid2">' +
+    '<div class="stat"><div class="k">Bot uptime</div><div class="v" style="font-size:14px" id="h-botup2">' + esc(bot.uptime_text) + '</div>' +
+      '<div class="s">aktif sejak ' + new Date(bot.started_at * 1000).toLocaleDateString('id-ID') + '</div></div>' +
+    '<div class="stat"><div class="k">Ping panel</div><div class="v">' + (bot.ping || 0) + ' ms</div>' +
+      '<div class="s">' + (bot.online ? 'terhubung' : 'terputus') + '</div></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   PANEL SAYA
+   ============================================================ */
+function renderPanels() {
+  const list = S.panels || [];
+  const head = '<h2 class="sec">Panel Saya <span class="tag">' + list.length + ' server</span></h2>';
+  if (!list.length) {
+    $('#main').innerHTML = head + '<div class="card empty">' +
+      '<div class="strong" style="color:var(--ink)">Belum ada panel</div>' +
+      '<div class="small dim" style="margin:4px 0 10px">Buat panel pertamamu, cuma butuh beberapa detik.</div>' +
+      '<button class="btn primary" data-tab="create">Buat panel</button></div>';
+    return;
+  }
+  $('#main').innerHTML = head + '<div class="nlist">' + list.map(p => panelCard(p)).join('') + '</div>' +
+    '<div class="card" style="margin-top:10px"><div class="row">' +
+      '<span class="small dim">Kuota panel</span>' +
+      '<span class="mono small">' + S.boot.limit.used + '/' + S.boot.limit.max + '</span></div>' +
+      '<div class="bar" style="margin-top:6px"><i class="' + (S.boot.limit.used >= S.boot.limit.max ? 'bad' : 'ok') +
+        '" style="width:' + barPct(S.boot.limit.used / S.boot.limit.max * 100) + '%"></i></div>' +
+      '<button class="btn block ghost" style="margin-top:9px" data-tab="create">Tambah panel baru</button>' +
+    '</div>';
+}
+
+function panelCard(p) {
+  const st = (p.live.state || p.state || 'offline').toLowerCase();
+  const cls = st === 'running' ? 'run' : (st === 'offline' || st === 'stopped') ? 'off' : (st === 'installing' ? 'ins' : '');
+  const running = st === 'running';
+  const ramPct = p.ram_limit ? (p.live.ram || 0) / (p.ram_limit * 1024 * 1024) * 100 : null;
+  return '<div class="card srv ' + cls + '" data-pid="' + p.id + '">' +
+    '<div class="srv-h"><span class="srv-name">' + esc(p.name) + '</span>' +
+      '<span class="state ' + st + '" id="p-' + p.id + '-state">' + st + '</span></div>' +
+    '<div class="chips">' +
+      '<span class="chip">RAM <b>' + esc(p.ram_limit_text) + '</b></span>' +
+      '<span class="chip">CPU <b>' + esc(p.cpu_limit_text) + '</b></span>' +
+      '<span class="chip">DISK <b>' + esc(p.disk_limit_text) + '</b></span>' +
+      '<span class="chip">' + esc(p.node) + '</span></div>' +
+    '<div class="barrow"><span class="lbl">RAM</span>' +
+      '<span class="bar"><i class="' + barClass(ramPct) + '" id="p-' + p.id + '-rambar" style="width:' + barPct(ramPct) + '%"></i></span>' +
+      '<span class="val" id="p-' + p.id + '-ram">' + (p.ram_limit ? bytes(p.live.ram) : '-') + '</span></div>' +
+    '<div class="barrow"><span class="lbl">CPU</span>' +
+      '<span class="bar"><i class="' + barClass(p.live.cpu / (p.cpu_limit || 100) * 100) + '" id="p-' + p.id + '-cpubar" ' +
+        'style="width:' + barPct(p.live.cpu / (p.cpu_limit || 100) * 100) + '%"></i></span>' +
+      '<span class="val" id="p-' + p.id + '-cpu">' + (p.live.cpu == null ? '-' : p.live.cpu + '%') + '</span></div>' +
+    '<div class="grid2" style="margin-top:9px">' +
+      '<div class="stat"><div class="k">Runtime</div><div class="v" style="font-size:12.5px" id="p-' + p.id + '-up">' +
+        (running ? esc(p.live.uptime_text) : '-') + '</div></div>' +
+      '<div class="stat"><div class="k">Disk</div><div class="v" style="font-size:12.5px" id="p-' + p.id + '-disk">' +
+        bytes(p.live.disk) + '</div></div></div>' +
+    '<div class="addr"><span id="p-' + p.id + '-addr">' + esc(p.address) + '</span>' +
+      '<button class="btn sm ghost" style="margin-left:auto" data-act="copy" data-v="' + esc(p.address) + '">salin</button></div>' +
+    '<div class="tiny dim" style="margin-top:6px">aktif ' + leftDays(p.expires_at) + ' - dibuat ' + ago(p.created_at) +
+      (p.suspended ? ' - <span class="c-red strong">DISUSPEND</span>' : '') + '</div>' +
+    '<div class="btn-row">' +
+      '<button class="btn sm green" data-act="power" data-id="' + p.id + '" data-s="start">Mulai</button>' +
+      '<button class="btn sm" data-act="power" data-id="' + p.id + '" data-s="restart">Ulang</button>' +
+      '<button class="btn sm" data-act="power" data-id="' + p.id + '" data-s="stop">Stop</button>' +
+      '<button class="btn sm red" data-act="power" data-id="' + p.id + '" data-s="kill">Kill</button></div>' +
+    '<div class="btn-row two" style="margin-top:6px">' +
+      '<button class="btn sm ghost" data-act="creds" data-id="' + p.id + '">Kredensial</button>' +
+      '<button class="btn sm ghost" data-act="del" data-id="' + p.id + '">Hapus</button></div>' +
+  '</div>';
+}
+
+/* ============================================================
+   BUAT PANEL
+   ============================================================ */
+function renderCreate() {
+  const plans = S.plans || [];
+  $('#main').innerHTML =
+  '<h2 class="sec">Pilih Paket <span class="tag">gratis</span></h2>' +
+  '<div class="plans">' + plans.map(p =>
+    '<div class="plan ' + (p.key === 'unli' ? 'unli ' : '') + (S.sel === p.key ? 'sel ' : '') + (p.enabled ? '' : 'dis') +
+      '" data-act="pick" data-key="' + p.key + '">' +
+      '<div class="pn">' + esc(p.name) + '</div>' +
+      '<div class="pd">RAM ' + esc(p.ram_text) + '<br>CPU ' + esc(p.cpu_text) + '<br>Disk ' + esc(p.disk_text) + '</div>' +
+      '<div class="pp">' + (p.price ? 'Rp ' + p.price.toLocaleString('id-ID') : 'GRATIS') + '</div>' +
+    '</div>').join('') + '</div>' +
+  '<h2 class="sec">Nama Server</h2>' +
+  '<div class="card">' +
+    '<label class="lb">nama server (opsional)</label>' +
+    '<input class="field" id="srvname" placeholder="survival-1gb" maxlength="32" autocomplete="off">' +
+    '<div class="small dim" style="margin-top:8px">Paket dipilih: <b id="selname">' +
+      (S.sel ? esc((plans.find(p => p.key === S.sel) || {}).name || '-') : 'belum dipilih') + '</b></div>' +
+    '<button class="btn block primary" style="margin-top:11px" data-act="create">Buat panel sekarang</button>' +
+    '<div class="tiny dim" style="margin-top:8px;text-align:center">Egg Paper MC. Instalasi 1-3 menit, kredensial muncul sekali.</div>' +
+  '</div>' +
+  '<div class="card" style="margin-top:10px">' +
+    '<div class="strong small">Cara pakai</div>' +
+    '<div class="steps" style="margin-top:6px">' +
+      '<div class="step"><span class="n">1</span><div class="tx"><div class="tt">Pilih paket dan nama</div>' +
+        '<div class="ds">Tekan paket, isi nama bila perlu, lalu buat.</div></div></div>' +
+      '<div class="step"><span class="n">2</span><div class="tx"><div class="tt">Simpan kredensial</div>' +
+        '<div class="ds">Email dan password panel hanya tampil sekali.</div></div></div>' +
+      '<div class="step"><span class="n">3</span><div class="tx"><div class="tt">Login dan start</div>' +
+        '<div class="ds">Masuk ke panel, server sudah otomatis terpasang.</div></div></div>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ============================================================
+   ZONA ADMIN
+   ============================================================ */
+async function renderAdmin() {
+  if (!S.boot.user.is_admin) {
+    $('#main').innerHTML = '<div class="card empty">' +
+      '<div class="strong" style="color:var(--ink)">Khusus admin</div>' +
+      '<div class="small dim">Akun ini tidak punya akses zona admin.</div></div>';
+    return;
+  }
+  $('#main').innerHTML = '<h2 class="sec">Zona Admin</h2>' +
+    '<div class="grid2"><div class="skeleton" style="height:62px"></div><div class="skeleton" style="height:62px"></div></div>';
+  try { S.admin = await api('/api/admin/overview'); }
+  catch (e) {
+    $('#main').innerHTML = '<div class="card"><div class="c-red strong">' + esc(e.message) + '</div></div>';
+    return;
+  }
+
+  const a = S.admin, st = a.stats, se = a.settings, ap = S.appearance || {};
+  const curTheme = ap.theme || se.theme || 'light';
+  const curFont = ap.font || se.font || 'classic';
+  const curWall = ap.wallpaper || se.wallpaper || '';
+
+  $('#main').innerHTML =
+  '<h2 class="sec">Tampilan <span class="tag ' + (a.panel_api_ok ? 'live' : '') + '">' +
+    (a.panel_api_ok ? 'API OK' : 'API ERROR') + '</span></h2>' +
+  '<div class="card">' +
+    '<label class="lb">tema</label>' +
+    '<div class="seg">' +
+      '<button class="' + (curTheme === 'light' ? 'on' : '') + '" data-act="set-theme" data-v="light">Terang</button>' +
+      '<button class="' + (curTheme === 'dark' ? 'on' : '') + '" data-act="set-theme" data-v="dark">Gelap</button>' +
+    '</div>' +
+    '<label class="lb" style="display:block;margin-top:12px">gaya font</label>' +
+    '<div class="seg">' +
+      '<button class="' + (curFont === 'classic' ? 'on' : '') + '" data-act="set-font" data-v="classic">Klasik</button>' +
+      '<button class="' + (curFont === 'modern' ? 'on' : '') + '" data-act="set-font" data-v="modern">Modern</button>' +
+      '<button class="' + (curFont === 'mono' ? 'on' : '') + '" data-act="set-font" data-v="mono">Mono</button>' +
+      '<button class="' + (curFont === 'hand' ? 'on' : '') + '" data-act="set-font" data-v="hand">Tulis</button>' +
+    '</div>' +
+    '<label class="lb" style="display:block;margin-top:12px">wallpaper latar (dari galeri)</label>' +
+    '<div class="wall-prev" id="wallprev" ' + (curWall ? 'style="background-image:url(' + "'" + esc(curWall) + "'" + ')"' : '') + '>' +
+      (curWall ? '' : '<span>belum ada wallpaper</span>') + '</div>' +
+    '<div class="btn-row two" style="margin-top:8px">' +
+      '<button class="btn sm primary file-btn">Pilih foto<input type="file" id="wallfile" accept="image/*"></button>' +
+      '<button class="btn sm ghost" data-act="wall-clear">Hapus wallpaper</button>' +
+    '</div>' +
+    '<div class="tiny dim" style="margin-top:6px">JPG / PNG / WEBP, maksimal 4 MB. Foto dipasang di latar semua halaman.</div>' +
+  '</div>' +
+
+  '<h2 class="sec">Ringkasan</h2>' +
+  '<div class="grid2">' +
+    '<div class="stat"><div class="k">User</div><div class="v">' + st.users + '</div><div class="s">terdaftar</div></div>' +
+    '<div class="stat"><div class="k">Panel</div><div class="v">' + st.panels + '</div><div class="s">aktif</div></div>' +
+    '<div class="stat"><div class="k">RAM</div><div class="v" style="font-size:15px">' + (st.ram / 1024).toFixed(1) + ' GB</div><div class="s">teralokasi</div></div>' +
+    '<div class="stat"><div class="k">Disk</div><div class="v" style="font-size:15px">' + (st.disk / 1024).toFixed(1) + ' GB</div><div class="s">teralokasi</div></div>' +
+  '</div>' +
+
+  '<h2 class="sec">Maintenance</h2>' +
+  '<div class="card">' +
+    '<div class="row"><span class="small strong">Mode maintenance</span>' +
+      '<span class="switch ' + (se.maintenance ? 'on' : '') + '" data-act="toggle-maint"></span></div>' +
+    '<label class="lb" style="display:block;margin-top:10px">teks yang tampil ke user</label>' +
+    '<input class="field" id="mtext" value="' + esc(se.maintenance_text) + '">' +
+    '<div class="tiny dim" style="margin-top:6px">Saat aktif, banner merah muncul di beranda semua user.</div>' +
+  '</div>' +
+
+  '<h2 class="sec">Iklan &amp; Peraturan</h2>' +
+  '<div class="card">' +
+    '<label class="lb">satu baris satu peraturan</label>' +
+    '<textarea class="field" id="noticeText" rows="6">' + esc(se.notice || NOTICE_DEFAULT) + '</textarea>' +
+    '<button class="btn sm primary" style="margin-top:8px" data-act="save-notice">Simpan peraturan</button>' +
+  '</div>' +
+
+  '<h2 class="sec">Pengaturan</h2>' +
+  '<div class="card">' +
+    '<label class="lb">max panel / user</label>' +
+    '<input class="field" id="maxp" type="number" value="' + esc(se.max_panels) + '">' +
+    '<label class="lb" style="display:block;margin-top:10px">teks sambutan</label>' +
+    '<input class="field" id="welcome" value="' + esc(se.welcome) + '">' +
+    '<button class="btn sm primary" style="margin-top:9px" data-act="save-settings">Simpan</button>' +
+  '</div>' +
+
+  '<h2 class="sec">Force Join</h2>' +
+  '<div class="card">' +
+    '<label class="lb">satu per baris: @username | Judul</label>' +
+    '<textarea class="field" id="fjtext" rows="3">' +
+      esc((se.force_join || []).map(c => (c.username || c.id || '') + (c.title ? ' | ' + c.title : '')).join('\n')) +
+    '</textarea>' +
+    '<button class="btn sm primary" style="margin-top:8px" data-act="save-fj">Simpan force join</button>' +
+    '<div class="tiny dim" style="margin-top:6px">Bot harus admin di channel, kalau tidak pengecekan dilewati.</div>' +
+  '</div>' +
+
+  '<h2 class="sec">Paket</h2>' +
+  '<div class="card" style="padding:10px 12px">' +
+    (a.plans || []).map(p => '<div class="row" style="padding:6px 0;border-bottom:1px dotted var(--line-soft)">' +
+      '<span class="small"><b>' + esc(p.name) + '</b> <span class="tiny dim">' +
+        (p.ram ? (p.ram / 1024) + ' GB' : 'unli') + ' / ' + (p.cpu || 'unli') + '% / ' +
+        (p.disk ? (p.disk / 1024) + ' GB' : 'unli') + '</span></span>' +
+      '<span class="switch ' + (p.enabled ? 'on' : '') + '" data-act="toggle-plan" data-key="' + p.key + '"></span></div>').join('') +
+  '</div>' +
+
+  '<h2 class="sec">Node</h2>' +
+  '<div class="card">' +
+    ((a.nodes || []).map(n => '<div class="row" style="padding:6px 0;border-bottom:1px dotted var(--line-soft)">' +
+      '<span class="small"><b>' + esc(n.name) + '</b> <span class="tiny dim">' +
+        esc(n.fqdn || '-') + ' - node ' + n.ptero_id + '</span></span>' +
+      '<button class="btn sm ghost" data-act="del-node" data-id="' + n.id + '">Hapus</button></div>').join('') ||
+      '<div class="small dim">Belum ada node</div>') +
+    '<div class="hr"></div>' +
+    '<label class="lb">tambah node</label>' +
+    '<div class="grid2" style="margin-top:6px">' +
+      '<input class="field" id="n-name" placeholder="Nama node" style="margin:0">' +
+      '<input class="field" id="n-pid" placeholder="Ptero node ID" style="margin:0" inputmode="numeric">' +
+      '<input class="field" id="n-loc" placeholder="Lokasi" style="margin:0">' +
+      '<input class="field" id="n-fqdn" placeholder="FQDN wings" style="margin:0">' +
+      '<input class="field" id="n-cpu" placeholder="CPU spec" style="margin:0">' +
+      '<input class="field" id="n-ram" placeholder="RAM spec" style="margin:0">' +
+    '</div>' +
+    '<input class="field" id="n-token" placeholder="Wings daemon token (opsional)">' +
+    '<button class="btn sm primary" style="margin-top:8px" data-act="add-node">Tambah node</button>' +
+  '</div>' +
+
+  '<h2 class="sec">Broadcast</h2>' +
+  '<div class="card">' +
+    '<textarea class="field" id="bctext" rows="3" placeholder="Pesan ke semua user"></textarea>' +
+    '<button class="btn sm primary" style="margin-top:8px" data-act="broadcast">Kirim ke semua user</button>' +
+  '</div>' +
+
+  '<h2 class="sec">User Terbaru</h2>' +
+  '<div class="card" style="padding:9px 12px">' +
+    (a.users || []).map(u => '<div class="row" style="padding:6px 0;border-bottom:1px dotted var(--line-soft)">' +
+      '<span class="small">' + esc(u.name || '-') + ' <span class="tiny dim">' +
+        (u.username ? '@' + esc(u.username) : u.id) + '</span>' +
+        (u.banned ? ' <span class="badge">banned</span>' : '') + '</span>' +
+      '<button class="btn sm ' + (u.banned ? '' : 'ghost') + '" data-act="ban" data-id="' + u.id + '" data-v="' +
+        (u.banned ? 0 : 1) + '">' + (u.banned ? 'Unban' : 'Ban') + '</button></div>').join('') +
+  '</div>' +
+
+  '<h2 class="sec">Log</h2>' +
+  '<div class="card" style="padding:9px 12px">' +
+    ((a.logs || []).map(l => '<div class="logrow"><span class="la">' +
+      new Date(l.ts * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '</span>' +
+      '<span><b>' + esc(l.action) + '</b> <span class="dim">' + esc(l.detail || '') + '</span></span></div>').join('') ||
+      '<div class="small dim">-</div>') +
+  '</div>';
+}
+
+/* ============================================================
+   LIVE PATCH
+   ============================================================ */
+function patchLive(live) {
+  const set = (id, val, cls) => { const el = document.getElementById(id); if (el) { if (val != null) el.textContent = val; if (cls) el.className = cls; } };
+  const setW = (id, v, cls) => { const el = document.getElementById(id); if (el) { el.style.width = barPct(v) + '%'; if (cls) el.className = cls; } };
+  const h = live.host;
+  if (h && S.tab === 'home') {
+    set('h-cpu', h.cpu + '%'); set('h-ram', bytes(h.ram_used) + '/' + bytes(h.ram_total));
+    setW('h-rambar', h.ram_percent, barClass(h.ram_percent)); set('h-rampct', h.ram_percent + '%');
+    setW('h-diskbar', h.disk_percent, barClass(h.disk_percent));
+    set('h-disk', bytes(h.disk_used) + '/' + bytes(h.disk_total));
+    set('h-load', h.load.join(' ')); set('h-up', h.uptime_text); set('h-up2', h.uptime_text);
+    set('h-botup2', live.bot.uptime_text);
+    const n0 = (live.nodes || [])[0];
+    if (n0) set('chart-v', (n0.cpu == null ? 0 : n0.cpu) + '%');
+  }
+  (live.nodes || []).forEach(n => {
+    set('n-' + n.id + '-cpu', n.cpu == null ? '-' : n.cpu + '%');
+    setW('n-' + n.id + '-cpubar', n.cpu || 0, barClass(n.cpu));
+    set('n-' + n.id + '-ram', bytes(n.ram_used) + '/' + bytes(n.ram_total));
+    setW('n-' + n.id + '-rambar', n.ram_percent, barClass(n.ram_percent));
+    set('n-' + n.id + '-slot', n.alloc_used + '/' + (n.alloc_used + n.alloc_free));
+    set('n-' + n.id + '-up', n.uptime_text);
+  });
+  if (S.tab === 'panel') {
+    (live.panels || []).forEach(p => {
+      const st = (p.live.state || p.state || '').toLowerCase();
+      set('p-' + p.id + '-state', st, 'state ' + st);
+      set('p-' + p.id + '-cpu', p.live.cpu == null ? '-' : p.live.cpu + '%');
+      if (p.ram_limit) {
+        const pct = (p.live.ram || 0) / (p.ram_limit * 1024 * 1024) * 100;
+        setW('p-' + p.id + '-rambar', pct, barClass(pct));
+        set('p-' + p.id + '-ram', bytes(p.live.ram));
+      }
+      setW('p-' + p.id + '-cpubar', p.live.cpu / (p.cpu_limit || 100) * 100, barClass(p.live.cpu / (p.cpu_limit || 100) * 100));
+      set('p-' + p.id + '-up', st === 'running' ? p.live.uptime_text : '-');
+      set('p-' + p.id + '-disk', bytes(p.live.disk));
+    });
+  }
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+async function saveAppearance(patch) {
+  const cur = S.appearance || {};
+  const next = Object.assign({}, cur, patch);
+  applyAppearance(next);
+  try { await api('/api/admin/appearance', 'POST', next); }
+  catch (e) { toast('Gagal menyimpan tampilan'); }
+}
+
+async function handleAction(act, d, el) {
+  try {
+    if (act === 'pick') {
+      S.sel = d.key; haptic();
+      document.querySelectorAll('.plan').forEach(x => x.classList.toggle('sel', x.dataset.key === d.key));
+      const p = S.plans.find(x => x.key === d.key);
+      const sn = document.getElementById('selname'); if (sn && p) sn.textContent = p.name;
+      return;
+    }
+    if (act === 'create') {
+      if (!S.sel) { toast('Pilih paket dulu'); return; }
+      if (S.boot.limit.used >= S.boot.limit.max && !S.boot.user.is_admin) {
+        toast('Kuota panel habis (' + S.boot.limit.max + ')'); return;
+      }
+      const name = (document.getElementById('srvname') || {}).value || '';
+      el.disabled = true; el.textContent = 'Membuat panel...';
+      const res = await api('/api/panels', 'POST', { plan: S.sel, name: name.trim() });
+      haptic('heavy'); showCredentials(res);
+      S.boot.limit.used += 1;
+      refreshLive();
+      return;
+    }
+    if (act === 'power') {
+      toast(d.s + ' dikirim...');
+      await api('/api/panels/' + d.id + '/power', 'POST', { signal: d.s });
+      haptic('medium'); toast('Perintah ' + d.s + ' terkirim');
+      await refreshLive(); return;
+    }
+    if (act === 'creds') {
+      const c = await api('/api/panels/' + d.id + '/credentials');
+      openSheet('Kredensial panel',
+        '<div class="ticket">' +
+          '<div class="kv"><span class="k">Panel URL</span><span class="v">' + esc(c.panel_url) + '</span></div>' +
+          '<div class="kv"><span class="k">Email</span><span class="v">' + esc(c.email) + '</span></div>' +
+          '<div class="kv"><span class="k">Password</span><span class="v">' + esc(c.password) + '</span></div>' +
+          '<div class="kv"><span class="k">Server ID</span><span class="v">' + esc(c.identifier || '-') + '</span></div>' +
+        '</div>' +
+        '<div class="btn-row two" style="margin-top:10px">' +
+          '<button class="btn sm" data-act="copy" data-v="' + esc(c.email) + '">salin email</button>' +
+          '<button class="btn sm primary" data-act="copy" data-v="' + esc(c.password) + '">salin password</button>' +
+        '</div>' +
+        '<div class="tiny dim" style="margin-top:9px">Jangan bagikan kredensial ini.</div>');
+      return;
+    }
+    if (act === 'del') {
+      openSheet('Hapus panel?',
+        '<div class="small dim">Server <b>' + esc(d.id) + '</b> akan dihapus permanen dari panel, termasuk file world.</div>' +
+        '<div class="btn-row two" style="margin-top:12px">' +
+          '<button class="btn sm ghost" data-act="close">Batal</button>' +
+          '<button class="btn sm red" data-act="del-yes" data-id="' + d.id + '">Ya, hapus</button></div>');
+      return;
+    }
+    if (act === 'del-yes') {
+      await api('/api/panels/' + d.id + '/delete', 'POST', {});
+      closeSheet(); toast('Panel dihapus'); haptic('heavy');
+      await refreshLive(); renderPanels(); return;
+    }
+    if (act === 'copy') {
+      try { await navigator.clipboard.writeText(d.v); toast('Disalin'); }
+      catch (e) { toast(d.v); }
+      return;
+    }
+    if (act === 'close') { closeSheet(); return; }
+    if (act === 'verify-join') {
+      el.disabled = true; el.textContent = 'Memeriksa...';
+      const r = await api('/api/verify-join', 'POST', {});
+      if (r.joined) { closeSheet(); S.boot.force_join = r; startPolling(); renderTab('home'); toast('Terverifikasi'); }
+      else { el.disabled = false; el.textContent = 'Saya sudah join'; toast('Masih ada channel yang belum di-join'); }
+      return;
+    }
+    /* ---------- zona admin ---------- */
+    if (act === 'set-theme') {
+      await saveAppearance({ theme: d.v });
+      toast('Tema: ' + (d.v === 'dark' ? 'gelap' : 'terang'));
+      renderAdmin(); return;
+    }
+    if (act === 'set-font') {
+      await saveAppearance({ font: d.v });
+      toast('Font: ' + d.v);
+      renderAdmin(); return;
+    }
+    if (act === 'wall-clear') {
+      await saveAppearance({ wallpaper: '' });
+      toast('Wallpaper dihapus');
+      renderAdmin(); return;
+    }
+    if (act === 'save-notice') {
+      const txt = ($('#noticeText') || {}).value || '';
+      const next = Object.assign({}, S.appearance, { notice: txt });
+      applyAppearance(next);
+      await api('/api/admin/appearance', 'POST', next);
+      if (S.boot.appearance) S.boot.appearance.notice = txt;
+      toast('Peraturan disimpan'); return;
+    }
+    if (act === 'toggle-maint') {
+      const on = !el.classList.contains('on');
+      await api('/api/admin/settings', 'POST', { maintenance: on, maintenance_text: ($('#mtext') || {}).value || '' });
+      el.classList.toggle('on', on);
+      S.boot.brand.maintenance = on;
+      toast(on ? 'Maintenance aktif' : 'Maintenance mati'); return;
+    }
+    if (act === 'save-settings') {
+      await api('/api/admin/settings', 'POST', {
+        maintenance_text: ($('#mtext') || {}).value || '',
+        max_panels: Number(($('#maxp') || {}).value || 2),
+        welcome: ($('#welcome') || {}).value || ''
+      });
+      toast('Pengaturan disimpan'); return;
+    }
+    if (act === 'save-fj') {
+      const lines = ($('#fjtext').value || '').split('\n').map(s => s.trim()).filter(Boolean);
+      const arr = lines.map(l => {
+        const parts = l.split('|').map(x => (x || '').trim());
+        return { username: (parts[0] || '').replace('@', ''), title: parts[1] || parts[0] };
+      });
+      await api('/api/admin/settings', 'POST', { force_join: arr });
+      toast('Force join disimpan'); return;
+    }
+    if (act === 'toggle-plan') {
+      const on = !el.classList.contains('on');
+      await api('/api/admin/plan', 'POST', { key: d.key, enabled: on });
+      el.classList.toggle('on', on);
+      toast('Paket ' + d.key + ': ' + (on ? 'aktif' : 'nonaktif')); return;
+    }
+    if (act === 'add-node') {
+      const g = id => (document.getElementById(id) || {}).value || '';
+      if (!g('n-name') || !g('n-pid')) { toast('Nama dan node ID wajib'); return; }
+      await api('/api/admin/nodes', 'POST', {
+        name: g('n-name'), ptero_id: Number(g('n-pid')), location: g('n-loc'),
+        fqdn: g('n-fqdn'), cpu_spec: g('n-cpu'), ram_spec: g('n-ram'), daemon_token: g('n-token')
+      });
+      toast('Node ditambahkan'); renderAdmin(); return;
+    }
+    if (act === 'del-node') {
+      await api('/api/admin/nodes/' + d.id, 'DELETE', {});
+      toast('Node dihapus'); renderAdmin(); return;
+    }
+    if (act === 'ban') {
+      await api('/api/admin/users/' + d.id, 'POST', { banned: d.v === '1' });
+      toast('Status user diubah'); renderAdmin(); return;
+    }
+    if (act === 'broadcast') {
+      const text = ($('#bctext') || {}).value || '';
+      if (!text.trim()) { toast('Teks kosong'); return; }
+      el.disabled = true; el.textContent = 'Mengirim...';
+      const r = await api('/api/admin/broadcast', 'POST', { text });
+      el.disabled = false; el.textContent = 'Kirim ke semua user';
+      toast('Terkirim ' + (r.sent || 0) + ', gagal ' + (r.failed || 0)); return;
+    }
+  } catch (e) {
+    toast('Gagal: ' + e.message);
+    if (el) el.disabled = false;
+  }
+}
+
+/* wallpaper upload */
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'wallfile' || !e.target.files || !e.target.files[0]) return;
+  const file = e.target.files[0];
+  if (file.size > 4 * 1024 * 1024) { toast('Maksimal 4 MB'); return; }
+  const prev = $('#wallprev');
+  if (prev) { prev.style.backgroundImage = 'url("' + URL.createObjectURL(file) + '")'; prev.innerHTML = ''; }
+  if (S.mock) {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      await saveAppearance({ wallpaper: reader.result });
+      toast('Wallpaper dipasang (mode demo)');
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+  try {
+    const fd = new FormData(); fd.append('file', file);
+    const res = await fetch('/api/admin/wallpaper', {
+      method: 'POST', headers: { 'X-Init-Data': (TG && TG.initData) || '' }, body: fd
+    });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'gagal upload');
+    await saveAppearance({ wallpaper: j.data.url });
+    toast('Wallpaper dipasang');
+  } catch (err) { toast('Gagal upload: ' + err.message); }
+});
+
+async function refreshLive() {
+  try {
+    const live = await api('/api/live');
+    S.boot.host = live.host; S.boot.nodes = live.nodes; S.boot.bot = live.bot || S.boot.bot;
+    S.panels = live.panels || S.panels;
+    patchLive(live);
+  } catch (e) {}
+}
+
+/* ---------------- sheet ---------------- */
+function openSheet(title, html) {
+  $('#overlay').innerHTML = '<div class="ov"><div class="sheet">' +
+    '<div class="row"><h3>' + title + '</h3><button class="btn sm ghost" data-act="close">Tutup</button></div>' +
+    '<div class="hr"></div>' + html + '</div></div>';
+  $('#overlay .ov').addEventListener('click', ev => {
+    if (ev.target.classList.contains('ov')) closeSheet();
+  }, { once: true });
+}
+function closeSheet() { $('#overlay').innerHTML = ''; }
+
+function showCredentials(r) {
+  openSheet('Panel berhasil dibuat',
+    '<div class="ticket">' +
+      '<div class="kv"><span class="k">Server</span><span class="v">' + esc(r.name) + '</span></div>' +
+      '<div class="kv"><span class="k">Panel URL</span><span class="v">' + esc(r.panel_url) + '</span></div>' +
+      '<div class="kv"><span class="k">Email</span><span class="v">' + esc(r.email) + '</span></div>' +
+      '<div class="kv"><span class="k">Password</span><span class="v">' + esc(r.password) + '</span></div>' +
+      '<div class="kv"><span class="k">Server ID</span><span class="v">' + esc(r.identifier || '-') + '</span></div>' +
+    '</div>' +
+    '<div class="tiny dim" style="text-align:center;margin-top:8px">simpan sekarang - password hanya tampil sekali</div>' +
+    '<div class="btn-row two" style="margin-top:9px">' +
+      '<button class="btn sm" data-act="copy" data-v="' + esc(r.email + ' | ' + r.password) + '">salin semua</button>' +
+      '<button class="btn sm primary" data-act="close">selesai</button></div>');
+}
+
+boot();
+</script>
+</body>
+</html>
